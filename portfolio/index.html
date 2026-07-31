@@ -1,0 +1,839 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wght@400;500;600;700;800;900&family=Instrument+Serif:ital@0;1&family=Space+Mono:wght@400;700&display=swap" rel="stylesheet">
+<style>
+*{margin:0;padding:0;box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{background:#080808;color:#F4F2EE;font-family:'Archivo',-apple-system,sans-serif;-webkit-font-smoothing:antialiased;overflow-x:hidden}
+::selection{background:#8F1018;color:#F4F2EE}
+::-webkit-scrollbar{width:9px;height:9px}
+::-webkit-scrollbar-track{background:#080808}
+::-webkit-scrollbar-thumb{background:#252525}
+::-webkit-scrollbar-thumb:hover{background:#8F1018}
+a{color:#C51F2A;text-decoration:none}
+a:hover{color:#F4F2EE}
+[data-reveal]{opacity:0;transform:translateY(30px);transition:opacity 1s cubic-bezier(.16,1,.3,1),transform 1s cubic-bezier(.16,1,.3,1)}
+[data-reveal][data-inview]{opacity:1;transform:none}
+[data-nav]{color:#9C9C9C;transition:color .35s ease;cursor:pointer;position:relative}
+[data-nav]:hover{color:#F4F2EE}
+[data-nav][data-active="true"]{color:#C51F2A}
+[data-lang]{transition:color .3s ease}
+[data-lang][data-on="true"]{color:#C51F2A!important}
+[data-workrow]:nth-child(even){flex-direction:row-reverse}
+[data-filter-active="true"]{background:#8F1018!important;border-color:#8F1018!important;color:#F4F2EE!important}
+[data-mediaph]{background:#111;background-image:repeating-linear-gradient(135deg,transparent,transparent 10px,rgba(255,255,255,.018) 10px,rgba(255,255,255,.018) 11px)}
+@keyframes grain{0%,100%{transform:translate(0,0)}10%{transform:translate(-4%,-4%)}30%{transform:translate(3%,-2%)}50%{transform:translate(-2%,3%)}70%{transform:translate(4%,2%)}90%{transform:translate(-3%,1%)}}
+@keyframes heroUp{from{opacity:0;transform:translateY(34px)}to{opacity:1;transform:none}}
+@keyframes scrollHint{0%{transform:translateY(0);opacity:.2}50%{opacity:1}100%{transform:translateY(11px);opacity:.2}}
+@keyframes loadBar{from{width:0}to{width:100%}}
+@keyframes pulseDot{0%,100%{opacity:.35;transform:scale(.9)}50%{opacity:1;transform:scale(1.15)}}
+.hu{animation:heroUp 1s cubic-bezier(.16,1,.3,1) both}
+@media (prefers-reduced-motion:reduce){[data-reveal]{opacity:1!important;transform:none!important;transition:none!important}.hu{animation:none!important}*{animation-duration:.001ms!important;animation-iteration-count:1!important}}
+@media (max-width:820px){[data-workrow]{flex-direction:column!important}}
+</style>
+</helmet>
+
+<sc-if value="{{ loading }}" hint-placeholder-val="{{ true }}">
+<div style="position:fixed;inset:0;z-index:9999;background:#080808;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:22px;transition:opacity .6s ease;opacity:{{ loaderOpacity }}">
+<div style="font-family:'Archivo';font-weight:800;font-size:15px;letter-spacing:.42em;color:#F4F2EE;padding-left:.42em">ILKINTELLEKT</div>
+<div style="width:190px;height:1px;background:#252525;overflow:hidden"><div style="height:100%;background:#C51F2A;animation:loadBar 1.05s cubic-bezier(.6,0,.2,1) forwards"></div></div>
+</div>
+</sc-if>
+
+<div style="position:fixed;inset:0;pointer-events:none;z-index:9998;opacity:.05;mix-blend-mode:overlay;background-image:url(&quot;data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='2' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E&quot;);animation:grain 8s steps(6) infinite"></div>
+
+<header style="position:fixed;top:0;left:0;right:0;z-index:900;display:flex;align-items:center;justify-content:space-between;padding:22px 46px;background:linear-gradient(180deg,rgba(8,8,8,.92) 0%,rgba(8,8,8,.55) 60%,transparent 100%);backdrop-filter:blur(3px)">
+  <div onClick="{{ nav }}" data-page="home" style="cursor:pointer;display:flex;align-items:baseline;gap:12px">
+    <span style="font-weight:800;font-size:17px;letter-spacing:.13em">ILKINTELLEKT</span>
+    <span data-tagline style="font-family:'Space Mono',monospace;font-size:10px;letter-spacing:.14em;color:#9C9C9C;text-transform:uppercase">{{ t.tagline }}</span>
+  </div>
+  <nav style="display:flex;align-items:center;gap:26px">
+    <sc-for list="{{ navItems }}" as="item" hint-placeholder-count="8">
+      <span data-nav data-active="{{ item.active }}" data-page="{{ item.page }}" onClick="{{ nav }}" style="font-size:12.5px;font-weight:500;letter-spacing:.05em;text-transform:uppercase">{{ item.label }}</span>
+    </sc-for>
+    <span style="width:1px;height:15px;background:#252525"></span>
+    <span style="display:flex;align-items:center;gap:7px;font-family:'Space Mono',monospace;font-size:11px;color:#9C9C9C">
+      <span data-lang data-on="{{ isEN }}" data-lang-code="en" onClick="{{ setLang }}" style="cursor:pointer">EN</span>
+      <span style="color:#3a3a3a">/</span>
+      <span data-lang data-on="{{ isAZ }}" data-lang-code="az" onClick="{{ setLang }}" style="cursor:pointer">AZ</span>
+    </span>
+    <span data-menutoggle onClick="{{ toggleMenu }}" style="display:none;cursor:pointer;font-size:12.5px;letter-spacing:.05em;text-transform:uppercase;color:#F4F2EE">{{ t.menu }}</span>
+  </nav>
+</header>
+
+<sc-if value="{{ menuOpen }}" hint-placeholder-val="{{ false }}">
+<div style="position:fixed;inset:0;z-index:950;background:#080808;display:flex;flex-direction:column;justify-content:center;padding:0 46px;gap:8px">
+  <div onClick="{{ toggleMenu }}" style="position:absolute;top:26px;right:46px;font-family:'Space Mono',monospace;font-size:12px;letter-spacing:.1em;color:#9C9C9C;cursor:pointer;text-transform:uppercase">{{ t.close }}</div>
+  <sc-for list="{{ navItems }}" as="item" hint-placeholder-count="8">
+    <span data-nav data-active="{{ item.active }}" data-page="{{ item.page }}" onClick="{{ nav }}" style="font-size:min(10vw,52px);font-weight:800;letter-spacing:-.02em;line-height:1.12">{{ item.label }}</span>
+  </sc-for>
+</div>
+</sc-if>
+
+<main style="min-height:100vh">
+
+<sc-if value="{{ isHome }}" hint-placeholder-val="{{ true }}">
+<section style="position:relative;height:100vh;min-height:640px;overflow:hidden;display:flex;align-items:flex-end">
+  <div data-mediaph style="position:absolute;inset:0;display:flex;align-items:center;justify-content:center">
+    <span style="font-family:'Space Mono',monospace;font-size:12px;letter-spacing:.22em;color:#4a4a4a;text-transform:uppercase">▶ HERO SHOWREEL · 00:18 · MUTED LOOP</span>
+  </div>
+  <div style="position:absolute;inset:0;background:radial-gradient(120% 90% at 50% 0%,transparent 30%,rgba(8,8,8,.5) 78%,#080808 100%)"></div>
+  <div style="position:absolute;inset:0;background:linear-gradient(90deg,rgba(8,8,8,.72) 0%,rgba(8,8,8,.15) 55%,transparent 100%)"></div>
+  <div style="position:relative;padding:0 46px 78px;max-width:1120px">
+    <div class="hu" style="font-family:'Space Mono',monospace;font-size:12px;letter-spacing:.24em;color:#C51F2A;text-transform:uppercase;margin-bottom:26px;animation-delay:.15s">{{ t.heroKicker }}</div>
+    <h1 class="hu" style="font-size:clamp(40px,6.6vw,104px);font-weight:800;line-height:.98;letter-spacing:-.035em;max-width:15ch;text-wrap:balance;animation-delay:.28s">{{ t.heroA }} <span style="color:#9C9C9C">{{ t.heroEm }}</span> {{ t.heroB }}</h1>
+    <p class="hu" style="margin-top:30px;font-size:clamp(15px,1.5vw,19px);color:#9C9C9C;max-width:56ch;line-height:1.55;animation-delay:.44s">{{ t.heroSub }}</p>
+    <div class="hu" style="margin-top:44px;display:flex;gap:16px;flex-wrap:wrap;animation-delay:.58s">
+      <span data-cta onClick="{{ nav }}" data-page="works" style="cursor:pointer;padding:16px 30px;background:#F4F2EE;color:#080808;font-size:13px;font-weight:700;letter-spacing:.05em;text-transform:uppercase;transition:transform .3s,background .3s" style-hover="transform:translateY(-2px);background:#fff">{{ t.ctaWork }}</span>
+      <span data-cta onClick="{{ nav }}" data-page="contact" style="cursor:pointer;padding:16px 30px;border:1px solid #252525;color:#F4F2EE;font-size:13px;font-weight:600;letter-spacing:.05em;text-transform:uppercase;transition:border-color .3s,color .3s" style-hover="border-color:#C51F2A;color:#C51F2A">{{ t.ctaCreate }}</span>
+    </div>
+  </div>
+  <div style="position:absolute;bottom:34px;left:50%;transform:translateX(-50%);display:flex;flex-direction:column;align-items:center;gap:10px">
+    <span style="font-family:'Space Mono',monospace;font-size:9.5px;letter-spacing:.28em;color:#5a5a5a;text-transform:uppercase">{{ t.scroll }}</span>
+    <span style="width:1px;height:32px;background:#252525;position:relative;overflow:hidden"><span style="position:absolute;top:0;left:0;width:1px;height:12px;background:#C51F2A;animation:scrollHint 1.8s ease-in-out infinite"></span></span>
+  </div>
+</section>
+
+<section style="padding:130px 46px 90px;max-width:1600px;margin:0 auto">
+  <div data-reveal style="display:flex;align-items:flex-end;justify-content:space-between;gap:24px;margin-bottom:64px;border-bottom:1px solid #252525;padding-bottom:26px">
+    <div>
+      <div style="font-family:'Space Mono',monospace;font-size:11px;letter-spacing:.22em;color:#C51F2A;text-transform:uppercase;margin-bottom:14px">{{ t.s1label }}</div>
+      <h2 style="font-size:clamp(30px,4vw,58px);font-weight:800;letter-spacing:-.03em;line-height:1">{{ t.s1title }}</h2>
+    </div>
+    <span onClick="{{ nav }}" data-page="works" style="cursor:pointer;font-family:'Space Mono',monospace;font-size:12px;letter-spacing:.08em;color:#9C9C9C;text-transform:uppercase;white-space:nowrap;transition:color .3s" style-hover="color:#F4F2EE">{{ t.allWorks }}</span>
+  </div>
+  <div style="display:flex;flex-direction:column;gap:96px">
+    <sc-for list="{{ featured }}" as="item" hint-placeholder-count="6">
+      <div data-workrow data-reveal onClick="{{ openProject }}" data-idx="{{ item.idx }}" style="display:flex;align-items:center;gap:56px;cursor:pointer">
+        <div style="flex:1.5;position:relative;aspect-ratio:16/10;overflow:hidden">
+          <div data-mediaph style="position:absolute;inset:0;transition:transform .9s cubic-bezier(.16,1,.3,1)" style-hover="transform:scale(1.04)"></div>
+          <div style="position:absolute;inset:0;display:flex;align-items:center;justify-content:center;pointer-events:none">
+            <span style="font-family:'Space Mono',monospace;font-size:11px;letter-spacing:.18em;color:#4a4a4a;text-transform:uppercase">▶ {{ item.media }}</span>
+          </div>
+          <div style="position:absolute;top:20px;left:20px;font-family:'Space Mono',monospace;font-size:13px;color:#C51F2A;font-weight:700">{{ item.num }}</div>
+        </div>
+        <div style="flex:1;max-width:420px">
+          <div style="display:flex;gap:14px;font-family:'Space Mono',monospace;font-size:11px;letter-spacing:.12em;color:#9C9C9C;text-transform:uppercase;margin-bottom:18px">
+            <span style="color:#C51F2A">{{ item.catLabel }}</span><span>·</span><span>{{ item.year }}</span>
+          </div>
+          <h3 style="font-size:clamp(26px,3vw,40px);font-weight:800;letter-spacing:-.025em;line-height:1.02;margin-bottom:16px">{{ item.title }}</h3>
+          <p style="color:#9C9C9C;font-size:15px;line-height:1.6;margin-bottom:22px">{{ item.desc }}</p>
+          <div style="display:flex;flex-direction:column;gap:8px;font-size:13px;border-top:1px solid #252525;padding-top:18px">
+            <div style="display:flex;justify-content:space-between"><span style="color:#5a5a5a;font-family:'Space Mono',monospace;font-size:11px;text-transform:uppercase;letter-spacing:.1em">{{ t.clientLabel }}</span><span>{{ item.client }}</span></div>
+            <div style="display:flex;justify-content:space-between"><span style="color:#5a5a5a;font-family:'Space Mono',monospace;font-size:11px;text-transform:uppercase;letter-spacing:.1em">{{ t.roleLabel }}</span><span style="color:#9C9C9C">{{ item.role }}</span></div>
+          </div>
+        </div>
+      </div>
+    </sc-for>
+  </div>
+</section>
+
+<section style="padding:90px 46px;border-top:1px solid #252525;max-width:1600px;margin:0 auto">
+  <div data-reveal style="margin-bottom:54px">
+    <div style="font-family:'Space Mono',monospace;font-size:11px;letter-spacing:.22em;color:#C51F2A;text-transform:uppercase;margin-bottom:14px">{{ t.s2label }}</div>
+    <h2 style="font-size:clamp(30px,4vw,58px);font-weight:800;letter-spacing:-.03em;line-height:1;max-width:18ch">{{ t.s2title }}</h2>
+  </div>
+  <div data-reveal style="display:grid;grid-template-columns:repeat(auto-fit,minmax(270px,1fr));gap:1px;background:#252525;border:1px solid #252525">
+    <sc-for list="{{ servicesPreview }}" as="item" hint-placeholder-count="8">
+      <div style="background:#080808;padding:34px 30px;transition:background .4s" style-hover="background:#111">
+        <div style="font-family:'Space Mono',monospace;font-size:12px;color:#C51F2A;margin-bottom:20px">{{ item.num }}</div>
+        <h3 style="font-size:19px;font-weight:700;letter-spacing:-.01em;margin-bottom:12px">{{ item.title }}</h3>
+        <p style="color:#9C9C9C;font-size:13.5px;line-height:1.55">{{ item.desc }}</p>
+      </div>
+    </sc-for>
+  </div>
+  <div data-reveal style="margin-top:34px"><span onClick="{{ nav }}" data-page="services" style="cursor:pointer;font-family:'Space Mono',monospace;font-size:12px;letter-spacing:.08em;color:#9C9C9C;text-transform:uppercase;transition:color .3s" style-hover="color:#F4F2EE">{{ t.fullServices }}</span></div>
+</section>
+
+<section style="padding:110px 46px;border-top:1px solid #252525;max-width:1600px;margin:0 auto;display:grid;grid-template-columns:1fr 1fr;gap:64px;align-items:center">
+  <div data-reveal style="position:relative;aspect-ratio:4/5">
+    <div data-mediaph style="position:absolute;inset:0"></div>
+    <div style="position:absolute;inset:0;display:flex;align-items:center;justify-content:center"><span style="font-family:'Space Mono',monospace;font-size:11px;letter-spacing:.18em;color:#4a4a4a;text-transform:uppercase">{{ t.portraitStudio }}</span></div>
+  </div>
+  <div data-reveal>
+    <div style="font-family:'Space Mono',monospace;font-size:11px;letter-spacing:.22em;color:#C51F2A;text-transform:uppercase;margin-bottom:22px">{{ t.s3label }}</div>
+    <p style="font-family:'Instrument Serif',serif;font-size:clamp(24px,2.7vw,38px);line-height:1.28;letter-spacing:.005em;margin-bottom:28px;text-wrap:pretty">{{ t.aboutLead }}</p>
+    <p style="color:#9C9C9C;font-size:15.5px;line-height:1.65;margin-bottom:34px;max-width:52ch">{{ t.aboutBody }}</p>
+    <span onClick="{{ nav }}" data-page="about" style="cursor:pointer;padding:14px 26px;border:1px solid #252525;font-size:12.5px;font-weight:600;letter-spacing:.05em;text-transform:uppercase;transition:border-color .3s,color .3s;display:inline-block" style-hover="border-color:#C51F2A;color:#C51F2A">{{ t.readProfile }}</span>
+  </div>
+</section>
+
+<section style="padding:80px 46px;border-top:1px solid #252525;max-width:1600px;margin:0 auto">
+  <div data-reveal style="font-family:'Space Mono',monospace;font-size:11px;letter-spacing:.2em;color:#5a5a5a;text-transform:uppercase;margin-bottom:36px">{{ t.brandLabel }}</div>
+  <div data-reveal style="display:grid;grid-template-columns:repeat(auto-fit,minmax(160px,1fr));gap:1px;background:#252525;border:1px solid #252525">
+    <sc-for list="{{ clients }}" as="item" hint-placeholder-count="8">
+      <div style="background:#080808;height:110px;display:flex;align-items:center;justify-content:center;transition:background .4s,color .4s;color:#5a5a5a" style-hover="background:#111;color:#F4F2EE">
+        <span style="font-weight:800;font-size:19px;letter-spacing:.02em">{{ item }}</span>
+      </div>
+    </sc-for>
+  </div>
+</section>
+
+<section style="padding:90px 46px;border-top:1px solid #252525;max-width:1600px;margin:0 auto">
+  <div data-reveal style="display:flex;align-items:flex-end;justify-content:space-between;margin-bottom:48px">
+    <div>
+      <div style="font-family:'Space Mono',monospace;font-size:11px;letter-spacing:.22em;color:#C51F2A;text-transform:uppercase;margin-bottom:14px">{{ t.s4label }}</div>
+      <h2 style="font-size:clamp(28px,3.4vw,48px);font-weight:800;letter-spacing:-.03em">{{ t.s4title }}</h2>
+    </div>
+    <span onClick="{{ nav }}" data-page="articles" style="cursor:pointer;font-family:'Space Mono',monospace;font-size:12px;letter-spacing:.08em;color:#9C9C9C;text-transform:uppercase;white-space:nowrap;transition:color .3s" style-hover="color:#F4F2EE">{{ t.allArticles }}</span>
+  </div>
+  <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:40px">
+    <sc-for list="{{ articlesPreview }}" as="item" hint-placeholder-count="3">
+      <div data-reveal onClick="{{ openArticle }}" data-idx="{{ item.idx }}" style="cursor:pointer">
+        <div style="position:relative;aspect-ratio:3/2;overflow:hidden;margin-bottom:20px">
+          <div data-mediaph style="position:absolute;inset:0;transition:transform .8s cubic-bezier(.16,1,.3,1)" style-hover="transform:scale(1.05)"></div>
+        </div>
+        <div style="display:flex;gap:12px;font-family:'Space Mono',monospace;font-size:10.5px;letter-spacing:.1em;color:#9C9C9C;text-transform:uppercase;margin-bottom:12px"><span style="color:#C51F2A">{{ item.cat }}</span><span>·</span><span>{{ item.read }}</span></div>
+        <h3 style="font-size:21px;font-weight:700;letter-spacing:-.015em;line-height:1.2;margin-bottom:10px">{{ item.title }}</h3>
+        <p style="color:#9C9C9C;font-size:14px;line-height:1.55">{{ item.summary }}</p>
+      </div>
+    </sc-for>
+  </div>
+</section>
+
+</sc-if>
+
+<sc-if value="{{ isWorks }}" hint-placeholder-val="{{ false }}">
+<section style="padding:150px 46px 70px;max-width:1600px;margin:0 auto">
+  <div data-reveal style="font-family:'Space Mono',monospace;font-size:11px;letter-spacing:.22em;color:#C51F2A;text-transform:uppercase;margin-bottom:20px">{{ t.archive }} {{ worksCount }} {{ t.projectsWord }}</div>
+  <h1 data-reveal style="font-size:clamp(44px,8vw,120px);font-weight:800;letter-spacing:-.04em;line-height:.94;margin-bottom:44px">{{ t.worksTitle }}</h1>
+  <div data-reveal style="display:flex;flex-wrap:wrap;gap:10px;border-top:1px solid #252525;padding-top:26px">
+    <sc-for list="{{ filterItems }}" as="item" hint-placeholder-count="7">
+      <span data-filter-active="{{ item.active }}" data-filter="{{ item.key }}" onClick="{{ setFilter }}" style="cursor:pointer;padding:9px 18px;border:1px solid #252525;font-size:12px;font-weight:500;letter-spacing:.04em;text-transform:uppercase;transition:all .3s;color:#9C9C9C" style-hover="color:#F4F2EE;border-color:#4a4a4a">{{ item.label }}</span>
+    </sc-for>
+  </div>
+</section>
+<section style="padding:0 46px 120px;max-width:1600px;margin:0 auto">
+  <div style="display:grid;grid-template-columns:repeat(auto-fill,minmax(400px,1fr));gap:56px 40px">
+    <sc-for list="{{ filteredWorks }}" as="item" hint-placeholder-count="9">
+      <div data-reveal onClick="{{ openProject }}" data-idx="{{ item.idx }}" style="cursor:pointer">
+        <div style="position:relative;aspect-ratio:16/10;overflow:hidden;margin-bottom:20px">
+          <div data-mediaph style="position:absolute;inset:0;transition:transform .9s cubic-bezier(.16,1,.3,1)" style-hover="transform:scale(1.05)"></div>
+          <div style="position:absolute;inset:0;display:flex;align-items:center;justify-content:center;pointer-events:none"><span style="font-family:'Space Mono',monospace;font-size:11px;letter-spacing:.16em;color:#4a4a4a;text-transform:uppercase">▶ {{ item.media }}</span></div>
+          <div style="position:absolute;top:16px;left:16px;font-family:'Space Mono',monospace;font-size:12px;color:#C51F2A;font-weight:700">{{ item.num }}</div>
+          <div style="position:absolute;top:16px;right:16px;font-family:'Space Mono',monospace;font-size:10px;letter-spacing:.1em;color:#F4F2EE;background:rgba(8,8,8,.6);padding:4px 9px;text-transform:uppercase">{{ item.catLabel }}</div>
+        </div>
+        <div style="display:flex;justify-content:space-between;align-items:baseline;gap:16px;margin-bottom:8px">
+          <h3 style="font-size:23px;font-weight:700;letter-spacing:-.02em">{{ item.title }}</h3>
+          <span style="font-family:'Space Mono',monospace;font-size:12px;color:#5a5a5a">{{ item.year }}</span>
+        </div>
+        <div style="display:flex;gap:10px;font-size:13px;color:#9C9C9C"><span>{{ item.client }}</span></div>
+      </div>
+    </sc-for>
+  </div>
+</section>
+</sc-if>
+
+<sc-if value="{{ isProject }}" hint-placeholder-val="{{ false }}">
+<section style="padding:140px 46px 40px;max-width:1300px;margin:0 auto">
+  <div data-reveal style="display:flex;gap:14px;font-family:'Space Mono',monospace;font-size:11px;letter-spacing:.14em;color:#9C9C9C;text-transform:uppercase;margin-bottom:34px">
+    <span onClick="{{ nav }}" data-page="works" style="cursor:pointer;color:#9C9C9C" style-hover="color:#F4F2EE">{{ t.worksTitle }}</span><span>/</span><span style="color:#C51F2A">{{ currentProject.num }}</span>
+  </div>
+  <h1 data-reveal style="font-size:clamp(40px,7vw,100px);font-weight:800;letter-spacing:-.04em;line-height:.94;max-width:16ch;margin-bottom:36px">{{ currentProject.title }}</h1>
+  <div data-reveal style="display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:26px;border-top:1px solid #252525;border-bottom:1px solid #252525;padding:28px 0">
+    <div><div style="font-family:'Space Mono',monospace;font-size:10px;letter-spacing:.14em;color:#5a5a5a;text-transform:uppercase;margin-bottom:8px">{{ t.clientLabel }}</div><div style="font-size:15px">{{ currentProject.client }}</div></div>
+    <div><div style="font-family:'Space Mono',monospace;font-size:10px;letter-spacing:.14em;color:#5a5a5a;text-transform:uppercase;margin-bottom:8px">{{ t.agencyLabel }}</div><div style="font-size:15px">{{ currentProject.agency }}</div></div>
+    <div><div style="font-family:'Space Mono',monospace;font-size:10px;letter-spacing:.14em;color:#5a5a5a;text-transform:uppercase;margin-bottom:8px">{{ t.yearLabel }}</div><div style="font-size:15px">{{ currentProject.year }}</div></div>
+    <div><div style="font-family:'Space Mono',monospace;font-size:10px;letter-spacing:.14em;color:#5a5a5a;text-transform:uppercase;margin-bottom:8px">{{ t.categoryLabel }}</div><div style="font-size:15px">{{ currentProject.catLabel }}</div></div>
+    <div><div style="font-family:'Space Mono',monospace;font-size:10px;letter-spacing:.14em;color:#5a5a5a;text-transform:uppercase;margin-bottom:8px">{{ t.roleLabel }}</div><div style="font-size:15px;color:#9C9C9C">{{ currentProject.role }}</div></div>
+  </div>
+</section>
+<section style="padding:0 46px;max-width:1500px;margin:0 auto 70px">
+  <div data-reveal style="position:relative;aspect-ratio:2.4/1;overflow:hidden">
+    <div data-mediaph style="position:absolute;inset:0"></div>
+    <div style="position:absolute;inset:0;display:flex;align-items:center;justify-content:center"><span style="font-family:'Space Mono',monospace;font-size:13px;letter-spacing:.2em;color:#4a4a4a;text-transform:uppercase">▶ HERO {{ currentProject.media }}</span></div>
+  </div>
+</section>
+<section style="padding:0 46px 90px;max-width:1000px;margin:0 auto">
+  <div data-reveal style="display:grid;grid-template-columns:180px 1fr;gap:40px;padding:44px 0;border-bottom:1px solid #252525">
+    <div style="font-family:'Space Mono',monospace;font-size:12px;letter-spacing:.14em;color:#C51F2A;text-transform:uppercase">{{ t.challengeLabel }}</div>
+    <p style="font-size:clamp(18px,2vw,24px);line-height:1.5;color:#F4F2EE;text-wrap:pretty">{{ currentProject.desc }} {{ t.challengeTail }}</p>
+  </div>
+  <div data-reveal style="display:grid;grid-template-columns:180px 1fr;gap:40px;padding:44px 0;border-bottom:1px solid #252525">
+    <div style="font-family:'Space Mono',monospace;font-size:12px;letter-spacing:.14em;color:#C51F2A;text-transform:uppercase">{{ t.conceptLabel }}</div>
+    <div>
+      <p style="font-size:16px;line-height:1.7;color:#9C9C9C;margin-bottom:20px">{{ t.conceptP1 }}</p>
+      <p style="font-size:16px;line-height:1.7;color:#9C9C9C">{{ t.conceptP2 }}</p>
+    </div>
+  </div>
+</section>
+<section style="padding:0 46px 90px;max-width:1500px;margin:0 auto">
+  <div data-reveal style="font-family:'Space Mono',monospace;font-size:12px;letter-spacing:.14em;color:#C51F2A;text-transform:uppercase;margin-bottom:28px">{{ t.processLabel }}</div>
+  <div data-reveal style="display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:14px">
+    <sc-for list="{{ processBlocks }}" as="item" hint-placeholder-count="6">
+      <div style="position:relative;aspect-ratio:1/1;overflow:hidden">
+        <div data-mediaph style="position:absolute;inset:0"></div>
+        <div style="position:absolute;bottom:0;left:0;right:0;padding:14px;background:linear-gradient(transparent,rgba(8,8,8,.85));font-family:'Space Mono',monospace;font-size:10.5px;letter-spacing:.1em;color:#9C9C9C;text-transform:uppercase">{{ item }}</div>
+      </div>
+    </sc-for>
+  </div>
+</section>
+<section style="padding:0 46px 90px;max-width:1500px;margin:0 auto">
+  <div data-reveal style="position:relative;aspect-ratio:16/9;overflow:hidden">
+    <div data-mediaph style="position:absolute;inset:0"></div>
+    <div style="position:absolute;inset:0;display:flex;align-items:center;justify-content:center"><span style="font-family:'Space Mono',monospace;font-size:13px;letter-spacing:.2em;color:#4a4a4a;text-transform:uppercase">▶ {{ t.finalOutput }}</span></div>
+  </div>
+  <div data-reveal style="display:grid;grid-template-columns:repeat(auto-fit,minmax(160px,1fr));gap:26px;margin-top:44px;border-top:1px solid #252525;padding-top:30px">
+    <div><div style="font-family:'Space Mono',monospace;font-size:10px;letter-spacing:.14em;color:#5a5a5a;text-transform:uppercase;margin-bottom:8px">{{ t.deliverablesLabel }}</div><div style="font-size:14px;color:#9C9C9C;line-height:1.5">{{ currentProject.deliverables }}</div></div>
+    <div><div style="font-family:'Space Mono',monospace;font-size:10px;letter-spacing:.14em;color:#5a5a5a;text-transform:uppercase;margin-bottom:8px">{{ t.collaboratorsLabel }}</div><div style="font-size:14px;color:#9C9C9C;line-height:1.5">{{ currentProject.collaborators }}</div></div>
+    <div><div style="font-family:'Space Mono',monospace;font-size:10px;letter-spacing:.14em;color:#5a5a5a;text-transform:uppercase;margin-bottom:8px">{{ t.noteLabel }}</div><div style="font-size:14px;color:#9C9C9C;line-height:1.5">{{ t.noteText }}</div></div>
+  </div>
+</section>
+<section onClick="{{ openProject }}" data-idx="{{ nextProject.idx }}" style="cursor:pointer;border-top:1px solid #252525;padding:60px 46px;max-width:1600px;margin:0 auto;display:flex;align-items:center;justify-content:space-between;gap:30px">
+  <div><div style="font-family:'Space Mono',monospace;font-size:11px;letter-spacing:.16em;color:#5a5a5a;text-transform:uppercase;margin-bottom:14px">{{ t.nextProject }}</div><h2 style="font-size:clamp(28px,4vw,56px);font-weight:800;letter-spacing:-.03em;transition:color .3s" style-hover="color:#C51F2A">{{ nextProject.title }}</h2></div>
+  <span style="font-size:clamp(30px,5vw,64px);color:#C51F2A">→</span>
+</section>
+</sc-if>
+
+<sc-if value="{{ isServices }}" hint-placeholder-val="{{ false }}">
+<section style="padding:150px 46px 60px;max-width:1600px;margin:0 auto">
+  <div data-reveal style="font-family:'Space Mono',monospace;font-size:11px;letter-spacing:.22em;color:#C51F2A;text-transform:uppercase;margin-bottom:20px">{{ t.capabilities }}</div>
+  <h1 data-reveal style="font-size:clamp(40px,7vw,108px);font-weight:800;letter-spacing:-.04em;line-height:.94;max-width:15ch;margin-bottom:30px">{{ t.servicesTitle }}</h1>
+  <p data-reveal style="color:#9C9C9C;font-size:17px;line-height:1.6;max-width:60ch">{{ t.servicesLead }}</p>
+</section>
+<section style="padding:20px 46px 120px;max-width:1600px;margin:0 auto">
+  <sc-for list="{{ servicesData }}" as="grp" hint-placeholder-count="5">
+    <div data-reveal style="display:grid;grid-template-columns:0.5fr 1fr;gap:40px;padding:50px 0;border-top:1px solid #252525;align-items:start">
+      <h2 style="font-size:clamp(24px,2.6vw,34px);font-weight:800;letter-spacing:-.02em;line-height:1.05">{{ grp.group }}</h2>
+      <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:16px 30px">
+        <sc-for list="{{ grp.items }}" as="it" hint-placeholder-count="6">
+          <div style="display:flex;gap:12px;align-items:baseline;font-size:16px;color:#F4F2EE;border-bottom:1px solid #1a1a1a;padding-bottom:12px"><span style="color:#8F1018;font-size:11px">◆</span><span>{{ it }}</span></div>
+        </sc-for>
+      </div>
+    </div>
+  </sc-for>
+  <div data-reveal style="margin-top:70px;text-align:center;padding:60px 20px;border:1px solid #252525">
+    <p style="font-family:'Instrument Serif',serif;font-size:clamp(24px,3vw,40px);line-height:1.3;margin-bottom:28px;max-width:26ch;margin-inline:auto">{{ t.servicesCtaLead }}</p>
+    <span onClick="{{ nav }}" data-page="contact" style="cursor:pointer;padding:16px 34px;background:#8F1018;color:#F4F2EE;font-size:13px;font-weight:700;letter-spacing:.05em;text-transform:uppercase;display:inline-block;transition:background .3s" style-hover="background:#C51F2A">{{ t.getInTouch }}</span>
+  </div>
+</section>
+</sc-if>
+
+<sc-if value="{{ isAbout }}" hint-placeholder-val="{{ false }}">
+<section style="padding:150px 46px 80px;max-width:1500px;margin:0 auto;display:grid;grid-template-columns:1fr 1fr;gap:70px;align-items:center">
+  <div data-reveal>
+    <div style="font-family:'Space Mono',monospace;font-size:11px;letter-spacing:.22em;color:#C51F2A;text-transform:uppercase;margin-bottom:22px">{{ t.aboutKicker }}</div>
+    <h1 style="font-size:clamp(38px,5.5vw,80px);font-weight:800;letter-spacing:-.035em;line-height:.96;margin-bottom:30px">Ilkin Ibrahimov</h1>
+    <p style="font-family:'Instrument Serif',serif;font-size:clamp(20px,2.3vw,30px);line-height:1.35;color:#F4F2EE;text-wrap:pretty">{{ t.aboutHeroLead }}</p>
+  </div>
+  <div data-reveal style="position:relative;aspect-ratio:4/5">
+    <div data-mediaph style="position:absolute;inset:0"></div>
+    <div style="position:absolute;inset:0;display:flex;align-items:center;justify-content:center"><span style="font-family:'Space Mono',monospace;font-size:11px;letter-spacing:.18em;color:#4a4a4a;text-transform:uppercase">{{ t.selectedPortrait }}</span></div>
+    <div style="position:absolute;bottom:16px;left:16px;font-family:'Space Mono',monospace;font-size:10px;letter-spacing:.1em;background:#C51F2A;color:#F4F2EE;padding:6px 12px;text-transform:uppercase">{{ t.availBadge }}</div>
+  </div>
+</section>
+<section style="padding:40px 46px 90px;max-width:1000px;margin:0 auto">
+  <div data-reveal style="display:flex;flex-direction:column;gap:22px;font-size:17px;line-height:1.7;color:#9C9C9C">
+    <p>{{ t.aboutP1 }}</p>
+    <p>{{ t.aboutP2 }}</p>
+  </div>
+</section>
+<section style="padding:0 46px 110px;max-width:1400px;margin:0 auto;display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:1px;background:#252525;border:1px solid #252525">
+  <sc-for list="{{ aboutCols }}" as="col" hint-placeholder-count="3">
+    <div style="background:#080808;padding:36px 30px">
+      <div style="font-family:'Space Mono',monospace;font-size:11px;letter-spacing:.14em;color:#C51F2A;text-transform:uppercase;margin-bottom:20px">{{ col.label }}</div>
+      <div style="display:flex;flex-direction:column;gap:12px;font-size:14.5px;color:#F4F2EE">
+        <sc-for list="{{ col.items }}" as="it" hint-placeholder-count="4"><span>{{ it }}</span></sc-for>
+      </div>
+    </div>
+  </sc-for>
+</section>
+<section style="padding:0 46px 120px;max-width:1000px;margin:0 auto;text-align:center">
+  <p data-reveal style="font-family:'Instrument Serif',serif;font-size:clamp(26px,3.5vw,48px);line-height:1.3;margin-bottom:36px;text-wrap:balance">{{ t.aboutQuote }}</p>
+  <div data-reveal style="display:flex;gap:16px;justify-content:center;flex-wrap:wrap">
+    <span style="padding:14px 28px;border:1px solid #252525;font-size:12.5px;letter-spacing:.05em;text-transform:uppercase;color:#9C9C9C">{{ t.downloadCV }}</span>
+    <span onClick="{{ nav }}" data-page="contact" style="cursor:pointer;padding:14px 28px;background:#F4F2EE;color:#080808;font-size:12.5px;font-weight:700;letter-spacing:.05em;text-transform:uppercase">{{ t.workWithMe }}</span>
+  </div>
+</section>
+</sc-if>
+
+<sc-if value="{{ isAcademy }}" hint-placeholder-val="{{ false }}">
+<section style="position:relative;padding:170px 46px 90px;max-width:1600px;margin:0 auto;text-align:center">
+  <div data-reveal style="font-family:'Space Mono',monospace;font-size:11px;letter-spacing:.24em;color:#C51F2A;text-transform:uppercase;margin-bottom:26px">{{ t.academyKicker }}</div>
+  <h1 data-reveal style="font-size:clamp(44px,8vw,130px);font-weight:800;letter-spacing:-.045em;line-height:.9;margin-bottom:30px;text-wrap:balance">{{ t.academyTitle }}</h1>
+  <p data-reveal style="color:#9C9C9C;font-size:18px;line-height:1.6;max-width:56ch;margin:0 auto 40px">{{ t.academyLead }}</p>
+  <div data-reveal style="display:inline-flex;gap:12px;align-items:center;padding:8px 8px 8px 22px;border:1px solid #252525;border-radius:2px">
+    <span style="font-size:14px;color:#9C9C9C">{{ t.joinWaitlist }}</span>
+    <span style="padding:12px 22px;background:#8F1018;color:#F4F2EE;font-size:12.5px;font-weight:700;letter-spacing:.05em;text-transform:uppercase;cursor:pointer">{{ t.registerInterest }}</span>
+  </div>
+</section>
+<section style="padding:60px 46px;border-top:1px solid #252525;max-width:1400px;margin:0 auto;display:grid;grid-template-columns:1fr 1fr;gap:40px">
+  <sc-for list="{{ academyPaths }}" as="p" hint-placeholder-count="2">
+    <div data-reveal style="border:1px solid #252525;padding:44px 38px">
+      <div style="font-family:'Space Mono',monospace;font-size:11px;color:#C51F2A;margin-bottom:18px">{{ p.tag }}</div>
+      <h2 style="font-size:32px;font-weight:800;letter-spacing:-.02em;margin-bottom:16px">{{ p.title }}</h2>
+      <p style="color:#9C9C9C;font-size:15px;line-height:1.65;margin-bottom:24px">{{ p.desc }}</p>
+      <div style="display:flex;flex-direction:column;gap:10px;font-size:14px;color:#F4F2EE">
+        <sc-for list="{{ p.items }}" as="it" hint-placeholder-count="3"><span style="border-bottom:1px solid #1a1a1a;padding-bottom:10px">{{ it }}</span></sc-for>
+      </div>
+    </div>
+  </sc-for>
+</section>
+<section style="padding:80px 46px 120px;max-width:1000px;margin:0 auto">
+  <div data-reveal style="font-family:'Space Mono',monospace;font-size:11px;letter-spacing:.16em;color:#5a5a5a;text-transform:uppercase;margin-bottom:30px">{{ t.faqLabel }}</div>
+  <sc-for list="{{ academyFaq }}" as="item" hint-placeholder-count="4">
+    <div data-reveal style="border-top:1px solid #252525;padding:26px 0">
+      <h3 style="font-size:19px;font-weight:700;margin-bottom:10px">{{ item.q }}</h3>
+      <p style="color:#9C9C9C;font-size:15px;line-height:1.6">{{ item.a }}</p>
+    </div>
+  </sc-for>
+</section>
+</sc-if>
+
+<sc-if value="{{ isArticles }}" hint-placeholder-val="{{ false }}">
+<section style="padding:150px 46px 60px;max-width:1600px;margin:0 auto">
+  <div data-reveal style="font-family:'Space Mono',monospace;font-size:11px;letter-spacing:.22em;color:#C51F2A;text-transform:uppercase;margin-bottom:20px">{{ t.journalLabel }}</div>
+  <h1 data-reveal style="font-size:clamp(44px,8vw,120px);font-weight:800;letter-spacing:-.04em;line-height:.94">{{ t.articlesTitle }}</h1>
+</section>
+<section style="padding:20px 46px 120px;max-width:1600px;margin:0 auto">
+  <sc-for list="{{ articles }}" as="item" hint-placeholder-count="4">
+    <div data-reveal onClick="{{ openArticle }}" data-idx="{{ item.idx }}" style="cursor:pointer;display:grid;grid-template-columns:0.9fr 1.1fr;gap:44px;padding:44px 0;border-top:1px solid #252525;align-items:center">
+      <div style="position:relative;aspect-ratio:16/10;overflow:hidden">
+        <div data-mediaph style="position:absolute;inset:0;transition:transform .9s cubic-bezier(.16,1,.3,1)" style-hover="transform:scale(1.05)"></div>
+      </div>
+      <div>
+        <div style="display:flex;gap:12px;font-family:'Space Mono',monospace;font-size:11px;letter-spacing:.1em;color:#9C9C9C;text-transform:uppercase;margin-bottom:16px"><span style="color:#C51F2A">{{ item.cat }}</span><span>·</span><span>{{ item.date }}</span><span>·</span><span>{{ item.read }}</span></div>
+        <h2 style="font-size:clamp(26px,3vw,40px);font-weight:800;letter-spacing:-.025em;line-height:1.05;margin-bottom:16px">{{ item.title }}</h2>
+        <p style="color:#9C9C9C;font-size:16px;line-height:1.6;max-width:52ch">{{ item.summary }}</p>
+      </div>
+    </div>
+  </sc-for>
+</section>
+</sc-if>
+
+<sc-if value="{{ isArticle }}" hint-placeholder-val="{{ false }}">
+<section style="padding:150px 46px 40px;max-width:820px;margin:0 auto">
+  <div data-reveal style="display:flex;gap:12px;font-family:'Space Mono',monospace;font-size:11px;letter-spacing:.1em;color:#9C9C9C;text-transform:uppercase;margin-bottom:30px"><span style="color:#C51F2A">{{ currentArticle.cat }}</span><span>·</span><span>{{ currentArticle.date }}</span><span>·</span><span>{{ currentArticle.read }}</span></div>
+  <h1 data-reveal style="font-size:clamp(34px,5vw,68px);font-weight:800;letter-spacing:-.035em;line-height:1.02;margin-bottom:26px;text-wrap:balance">{{ currentArticle.title }}</h1>
+  <p data-reveal style="font-size:20px;line-height:1.55;color:#9C9C9C">{{ currentArticle.summary }}</p>
+</section>
+<section style="padding:0 46px 50px;max-width:1200px;margin:0 auto">
+  <div data-reveal style="position:relative;aspect-ratio:2/1;overflow:hidden"><div data-mediaph style="position:absolute;inset:0"></div><div style="position:absolute;inset:0;display:flex;align-items:center;justify-content:center"><span style="font-family:'Space Mono',monospace;font-size:12px;letter-spacing:.18em;color:#4a4a4a;text-transform:uppercase">{{ t.coverLabel }}</span></div></div>
+</section>
+<article style="padding:0 46px 90px;max-width:720px;margin:0 auto">
+  <div data-reveal style="display:flex;flex-direction:column;gap:26px;font-size:18px;line-height:1.75;color:#cfcdc9">
+    <p>{{ t.artP1 }}</p>
+    <h2 style="font-size:28px;font-weight:800;letter-spacing:-.02em;color:#F4F2EE;margin-top:14px">{{ t.artH2 }}</h2>
+    <p>{{ t.artP2 }}</p>
+    <blockquote style="border-left:2px solid #8F1018;padding:6px 0 6px 26px;font-family:'Instrument Serif',serif;font-size:28px;line-height:1.35;color:#F4F2EE">{{ t.artQuote }}</blockquote>
+    <p>{{ t.artP3 }}</p>
+    <pre style="background:#111;border:1px solid #252525;padding:20px;font-family:'Space Mono',monospace;font-size:13px;line-height:1.6;color:#9C9C9C;overflow:auto;white-space:pre-wrap">cinematic wide shot, golden hour, 35mm,
+consistent character reference, subtle film grain,
+--style raw --ar 21:9</pre>
+    <p>{{ t.artP4 }}</p>
+  </div>
+</article>
+<section style="padding:60px 46px 100px;max-width:1600px;margin:0 auto;border-top:1px solid #252525">
+  <div style="font-family:'Space Mono',monospace;font-size:11px;letter-spacing:.16em;color:#5a5a5a;text-transform:uppercase;margin:40px 0 30px">{{ t.relatedLabel }}</div>
+  <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:34px">
+    <sc-for list="{{ relArticles }}" as="item" hint-placeholder-count="3">
+      <div data-reveal onClick="{{ openArticle }}" data-idx="{{ item.idx }}" style="cursor:pointer">
+        <div style="position:relative;aspect-ratio:3/2;overflow:hidden;margin-bottom:16px"><div data-mediaph style="position:absolute;inset:0;transition:transform .8s" style-hover="transform:scale(1.05)"></div></div>
+        <div style="font-family:'Space Mono',monospace;font-size:10.5px;letter-spacing:.1em;color:#C51F2A;text-transform:uppercase;margin-bottom:8px">{{ item.cat }}</div>
+        <h3 style="font-size:18px;font-weight:700;letter-spacing:-.01em;line-height:1.2">{{ item.title }}</h3>
+      </div>
+    </sc-for>
+  </div>
+</section>
+</sc-if>
+
+<sc-if value="{{ isCollab }}" hint-placeholder-val="{{ false }}">
+<section style="padding:150px 46px 70px;max-width:1500px;margin:0 auto">
+  <div data-reveal style="font-family:'Space Mono',monospace;font-size:11px;letter-spacing:.22em;color:#C51F2A;text-transform:uppercase;margin-bottom:20px">{{ t.collabKicker }}</div>
+  <h1 data-reveal style="font-size:clamp(40px,7vw,108px);font-weight:800;letter-spacing:-.04em;line-height:.94;max-width:16ch;margin-bottom:30px">{{ t.collabTitle }}</h1>
+  <p data-reveal style="color:#9C9C9C;font-size:17px;line-height:1.6;max-width:60ch">{{ t.collabLead }}</p>
+</section>
+<section style="padding:20px 46px 80px;max-width:1500px;margin:0 auto">
+  <div data-reveal style="display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:1px;background:#252525;border:1px solid #252525">
+    <sc-for list="{{ collabTypes }}" as="item" hint-placeholder-count="8">
+      <div style="background:#080808;padding:30px 26px;font-size:15px;color:#F4F2EE;transition:background .4s" style-hover="background:#111">{{ item }}</div>
+    </sc-for>
+  </div>
+</section>
+<section style="padding:40px 46px 100px;max-width:1100px;margin:0 auto">
+  <div data-reveal style="font-family:'Space Mono',monospace;font-size:11px;letter-spacing:.16em;color:#5a5a5a;text-transform:uppercase;margin-bottom:20px">{{ t.howItWorks }}</div>
+  <sc-for list="{{ collabSteps }}" as="item" hint-placeholder-count="7">
+    <div data-reveal style="display:grid;grid-template-columns:80px 1fr;gap:30px;padding:28px 0;border-top:1px solid #252525;align-items:baseline">
+      <span style="font-family:'Space Mono',monospace;font-size:22px;color:#8F1018;font-weight:700">{{ item.n }}</span>
+      <div><h3 style="font-size:24px;font-weight:700;letter-spacing:-.02em;margin-bottom:8px">{{ item.t }}</h3><p style="color:#9C9C9C;font-size:15px;line-height:1.6">{{ item.d }}</p></div>
+    </div>
+  </sc-for>
+  <div data-reveal style="margin-top:60px;text-align:center">
+    <span onClick="{{ nav }}" data-page="contact" style="cursor:pointer;padding:18px 40px;background:#8F1018;color:#F4F2EE;font-size:14px;font-weight:700;letter-spacing:.05em;text-transform:uppercase;display:inline-block;transition:background .3s" style-hover="background:#C51F2A">{{ t.startCollab }}</span>
+  </div>
+</section>
+</sc-if>
+
+<sc-if value="{{ isContact }}" hint-placeholder-val="{{ false }}">
+<section style="min-height:88vh;padding:160px 46px 90px;max-width:1400px;margin:0 auto;display:flex;flex-direction:column;justify-content:center">
+  <div data-reveal style="font-family:'Space Mono',monospace;font-size:11px;letter-spacing:.22em;color:#C51F2A;text-transform:uppercase;margin-bottom:26px">{{ t.contactKicker }}</div>
+  <h1 data-reveal style="font-size:clamp(44px,8vw,132px);font-weight:800;letter-spacing:-.045em;line-height:.9;margin-bottom:32px;text-wrap:balance">{{ t.contactTitle }}</h1>
+  <p data-reveal style="color:#9C9C9C;font-size:18px;line-height:1.6;max-width:56ch;margin-bottom:56px">{{ t.contactLead }}</p>
+  <div data-reveal style="border-top:1px solid #252525">
+    <sc-for list="{{ contacts }}" as="item" hint-placeholder-count="5">
+      <a href="{{ item.href }}" style="display:flex;align-items:center;justify-content:space-between;gap:20px;padding:26px 0;border-bottom:1px solid #252525;color:#F4F2EE;transition:padding .35s" style-hover="padding-left:16px">
+        <span style="font-family:'Space Mono',monospace;font-size:12px;letter-spacing:.14em;color:#5a5a5a;text-transform:uppercase;min-width:120px">{{ item.label }}</span>
+        <span style="font-size:clamp(22px,3vw,40px);font-weight:700;letter-spacing:-.02em;flex:1">{{ item.value }}</span>
+        <span style="color:#C51F2A;font-size:22px">↗</span>
+      </a>
+    </sc-for>
+  </div>
+</section>
+</sc-if>
+
+</main>
+
+<footer style="border-top:1px solid #252525;padding:100px 46px 46px;max-width:1600px;margin:0 auto">
+  <div data-reveal style="display:flex;flex-wrap:wrap;align-items:flex-end;justify-content:space-between;gap:40px;padding-bottom:80px;border-bottom:1px solid #252525">
+    <div>
+      <div style="font-family:'Space Mono',monospace;font-size:12px;letter-spacing:.2em;color:#C51F2A;text-transform:uppercase;margin-bottom:24px">{{ t.footerKicker }}</div>
+      <h2 style="font-size:clamp(34px,6vw,86px);font-weight:800;letter-spacing:-.035em;line-height:.96;max-width:16ch;text-wrap:balance">{{ t.contactTitle }}</h2>
+    </div>
+    <span onClick="{{ nav }}" data-page="contact" style="cursor:pointer;padding:18px 36px;background:#8F1018;color:#F4F2EE;font-size:13px;font-weight:700;letter-spacing:.05em;text-transform:uppercase;transition:background .3s;white-space:nowrap" style-hover="background:#C51F2A">{{ t.startProject }}</span>
+  </div>
+  <div style="display:flex;flex-wrap:wrap;justify-content:space-between;gap:40px;padding-top:46px">
+    <div style="max-width:300px">
+      <div style="font-weight:800;font-size:16px;letter-spacing:.12em;margin-bottom:10px">ILKINTELLEKT</div>
+      <p style="color:#9C9C9C;font-size:13px;line-height:1.6">{{ t.footerDesc }}</p>
+    </div>
+    <div style="display:flex;gap:64px;flex-wrap:wrap">
+      <div style="display:flex;flex-direction:column;gap:12px">
+        <span style="font-family:'Space Mono',monospace;font-size:10.5px;letter-spacing:.16em;color:#5a5a5a;text-transform:uppercase;margin-bottom:4px">{{ t.connectLabel }}</span>
+        <a href="#" style="font-size:14px;color:#9C9C9C" style-hover="color:#F4F2EE">Instagram ↗</a>
+        <a href="#" style="font-size:14px;color:#9C9C9C" style-hover="color:#F4F2EE">LinkedIn ↗</a>
+        <a href="#" style="font-size:14px;color:#9C9C9C" style-hover="color:#F4F2EE">+994 —— editable</a>
+      </div>
+      <div style="display:flex;flex-direction:column;gap:12px">
+        <span style="font-family:'Space Mono',monospace;font-size:10.5px;letter-spacing:.16em;color:#5a5a5a;text-transform:uppercase;margin-bottom:4px">{{ t.exploreLabel }}</span>
+        <span onClick="{{ nav }}" data-page="works" style="font-size:14px;color:#9C9C9C;cursor:pointer" style-hover="color:#F4F2EE">{{ t.worksTitle }}</span>
+        <span onClick="{{ nav }}" data-page="academy" style="font-size:14px;color:#9C9C9C;cursor:pointer" style-hover="color:#F4F2EE">Solo AI Academy</span>
+        <span onClick="{{ nav }}" data-page="collab" style="font-size:14px;color:#9C9C9C;cursor:pointer" style-hover="color:#F4F2EE">{{ t.collabNav }}</span>
+      </div>
+    </div>
+  </div>
+  <div style="display:flex;justify-content:space-between;flex-wrap:wrap;gap:16px;margin-top:56px;font-family:'Space Mono',monospace;font-size:11px;color:#5a5a5a;letter-spacing:.06em">
+    <span>© {{ year }} Ilkin Ibrahimov — ilkintellekt.com</span>
+    <span>{{ t.baku }} — {{ clock }}</span>
+  </div>
+</footer>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props="{&quot;$preview&quot;:{&quot;width&quot;:&quot;100%&quot;,&quot;height&quot;:900}}">
+class Component extends DCLogic {
+  state = { page:'home', project:null, article:null, filter:'All', menuOpen:false, loading:true, loaderOpacity:1, clock:'', lang:'en' };
+
+  projects = [
+    {num:'01', year:'2025', cat:'AI Video', media:'AI FILM · 00:24',
+      en:{title:'Unleash the Charge', client:'Bizon Energy Drink', agency:'—', role:'Concept, Art Direction, AI Video', desc:'A high-voltage energy film built entirely with generative frames — kinetic bulls, electric storms, and product hero shots cut to a driving edit.', deliverables:'30s film · 6× social cutdowns · key visual', collaborators:'Editor, Sound design (freelance)'},
+      az:{title:'Enerjini Azad Et', client:'Bizon Energy Drink', agency:'—', role:'Konsepsiya, Art Direksiya, AI Video', desc:'Tamamilə generativ kadrlarla qurulmuş yüksək enerjili film — dinamik buğalar, elektrik fırtınaları və məhsulun qəhrəman kadrları sürətli montajla.', deliverables:'30 san film · 6× sosial kəsim · key visual', collaborators:'Montajçı, Səs dizaynı (frilanser)'}},
+    {num:'02', year:'2025', cat:'AI Video', media:'AI FILM · 00:20',
+      en:{title:'Fold the Future', client:'Samsung', agency:'Agency partner', role:'AI Direction, Motion', desc:'Concept film exploring foldable form factors as living, morphing surfaces — an image-to-video study of light, glass and reflection.', deliverables:'Concept film · motion tests', collaborators:'Agency creative team'},
+      az:{title:'Gələcəyi Qatla', client:'Samsung', agency:'Agentlik tərəfdaşı', role:'AI Direksiya, Motion', desc:'Qatlanan formaları canlı, dəyişən səthlər kimi araşdıran konsept film — işıq, şüşə və əksin şəkildən-videoya çevrilməsi.', deliverables:'Konsept film · motion testlər', collaborators:'Agentlik kreativ komandası'}},
+    {num:'03', year:'2024', cat:'Motion', media:'MOTION · 00:15',
+      en:{title:'Signals', client:'Azercell', agency:'—', role:'Art Direction, Motion Design', desc:'A network-brand motion system translating connectivity into flowing particle fields and typographic rhythm.', deliverables:'Brand motion toolkit · idents', collaborators:'—'},
+      az:{title:'Siqnallar', client:'Azercell', agency:'—', role:'Art Direksiya, Motion Dizayn', desc:'Bağlantını axan hissəcik sahələrinə və tipoqrafik ritmə çevirən brend motion sistemi.', deliverables:'Brend motion dəsti · identlər', collaborators:'—'}},
+    {num:'04', year:'2024', cat:'Campaign', media:'CAMPAIGN · KV',
+      en:{title:'Motion of Trust', client:'ABB', agency:'In-house', role:'Creative Concept, Design', desc:'A campaign key-visual system pairing industrial precision with warm human moments across print, social and outdoor.', deliverables:'Key visuals · social · OOH adaptation', collaborators:'Marketing team'},
+      az:{title:'Etibarın Hərəkəti', client:'ABB', agency:'Daxili', role:'Kreativ Konsepsiya, Dizayn', desc:'Sənaye dəqiqliyini isti insani anlarla birləşdirən kampaniya key-visual sistemi — çap, sosial və açıq hava üçün.', deliverables:'Key visual · sosial · OOH adaptasiya', collaborators:'Marketinq komandası'}},
+    {num:'05', year:'2025', cat:'AI Video', media:'AI FILM · 00:22',
+      en:{title:'Open Road', client:'AVIS', agency:'—', role:'Concept, AI Video, Edit', desc:'A cinematic road-trip narrative generated frame-by-frame — golden-hour landscapes, motion blur and a sense of endless movement.', deliverables:'Hero film · vertical cutdowns', collaborators:'Sound design (freelance)'},
+      az:{title:'Açıq Yol', client:'AVIS', agency:'—', role:'Konsepsiya, AI Video, Montaj', desc:'Kadr-kadr yaradılmış kinematik səyahət hekayəsi — qızılı saat mənzərələri, hərəkət bulanıqlığı və sonsuz hərəkət hissi.', deliverables:'Əsas film · şaquli kəsimlər', collaborators:'Səs dizaynı (frilanser)'}},
+    {num:'06', year:'2024', cat:'Design', media:'KEY VISUAL',
+      en:{title:'Pure Source', client:'Sirab', agency:'—', role:'Art Direction, Graphic Design', desc:'A minimal water-brand visual language built on light refraction, negative space and a restrained editorial grid.', deliverables:'Key visual · packaging concept', collaborators:'—'},
+      az:{title:'Təmiz Mənbə', client:'Sirab', agency:'—', role:'Art Direksiya, Qrafik Dizayn', desc:'İşığın sınması, boş sahə və təmkinli redaksiya şəbəkəsi üzərində qurulmuş minimal su brendi vizual dili.', deliverables:'Key visual · qablaşdırma konsepti', collaborators:'—'}},
+    {num:'07', year:'2025', cat:'Motion', media:'MOTION · 00:18',
+      en:{title:'Rise', client:'Ordu Volleyball Club', agency:'—', role:'Motion Design, Edit', desc:'A season hype film blending match footage treatment with kinetic type and generative crowd-energy transitions.', deliverables:'Hype film · social pack', collaborators:'Club media team'},
+      az:{title:'Yüksəliş', client:'Ordu Voleybol Klubu', agency:'—', role:'Motion Dizayn, Montaj', desc:'Matç görüntülərinin işlənməsini kinetik tipoqrafiya və generativ izdiham enerjisi keçidləri ilə birləşdirən sezon filmi.', deliverables:'Hype film · sosial paket', collaborators:'Klub media komandası'}},
+    {num:'08', year:'2025', cat:'Experiment', media:'AI FILM · 00:30',
+      en:{title:'Neon Karabakh', client:'Personal', agency:'—', role:'Full Direction', desc:'A personal visual study reimagining regional landscapes through a neon-noir generative lens.', deliverables:'Short film · frame series', collaborators:'—'},
+      az:{title:'Neon Qarabağ', client:'Şəxsi', agency:'—', role:'Tam Direksiya', desc:'Regional mənzərələri neon-nuar generativ baxışla yenidən təsəvvür edən şəxsi vizual araşdırma.', deliverables:'Qısametrajlı film · kadr seriyası', collaborators:'—'}},
+    {num:'09', year:'2024', cat:'AI Video', media:'AI FILM · 00:28',
+      en:{title:'Silk Road Reimagined', client:'Personal', agency:'—', role:'Full Direction', desc:'An experimental sequence tracing an imagined trade route through shifting eras, materials and light.', deliverables:'Short film', collaborators:'—'},
+      az:{title:'İpək Yolu Yenidən', client:'Şəxsi', agency:'—', role:'Tam Direksiya', desc:'Xəyali ticarət yolunu dəyişən dövrlər, materiallar və işıq arasında izləyən eksperimental ardıcıllıq.', deliverables:'Qısametrajlı film', collaborators:'—'}},
+    {num:'10', year:'2025', cat:'Experiment', media:'CHARACTER STUDY',
+      en:{title:'Character Lab — Aylin', client:'Personal', agency:'—', role:'AI Character Development', desc:'A consistent AI character and influencer study — building a repeatable face, wardrobe and expression range across scenes.', deliverables:'Character sheet · scene tests', collaborators:'—'},
+      az:{title:'Personaj Laboratoriyası — Aylin', client:'Şəxsi', agency:'—', role:'AI Personaj İnkişafı', desc:'Ardıcıl AI personaj və influenser araşdırması — səhnələr boyu təkrarlanan üz, geyim və ifadə diapazonu qurmaq.', deliverables:'Personaj vərəqi · səhnə testləri', collaborators:'—'}},
+    {num:'11', year:'2024', cat:'Storyboard', media:'STORYBOARD · 12 FRAMES',
+      en:{title:'Desert Bloom', client:'Concept', agency:'—', role:'Storyboard, Concept', desc:'A full storyboard developed for a proposed commercial — from opening tension to a blooming-desert payoff.', deliverables:'Storyboard · shot list', collaborators:'—'},
+      az:{title:'Səhra Çiçəyi', client:'Konsept', agency:'—', role:'Storibord, Konsepsiya', desc:'Təklif olunan reklam üçün hazırlanmış tam storibord — açılış gərginliyindən çiçəklənən səhra finalına qədər.', deliverables:'Storibord · kadr siyahısı', collaborators:'—'}},
+    {num:'12', year:'2025', cat:'AI Video', media:'AI FILM · 00:26',
+      en:{title:'Caspian Dreams', client:'Personal', agency:'—', role:'Full Direction', desc:'A meditative sea-and-city piece exploring the texture of Baku at the edge of water and light.', deliverables:'Short film', collaborators:'—'},
+      az:{title:'Xəzər Xəyalları', client:'Şəxsi', agency:'—', role:'Tam Direksiya', desc:'Bakının su və işığın kənarındakı toxumasını araşdıran meditativ dəniz-şəhər əsəri.', deliverables:'Qısametrajlı film', collaborators:'—'}},
+  ];
+
+  clients = ['ABB','SAMSUNG','AZERCELL','BIZON','AVIS','SIRAB','ORDU VC','+ more'];
+
+  DICT = {
+    en: {
+      navLabels:{home:'Home',works:'Works',services:'Services',academy:'Academy',articles:'Articles',collab:'Collab',about:'About',contact:'Contact'},
+      catL:{'All':'All','AI Video':'AI Video','Storyboard':'Storyboard','Motion':'Motion','Design':'Design','Campaign':'Campaign','Experiment':'Experiment'},
+      t:{
+        tagline:'Creative AI Specialist', menu:'Menu', close:'Close',
+        heroKicker:'ILKINTELLEKT — Baku, Azerbaijan', heroA:'I transform ideas into', heroEm:'cinematic', heroB:'visual experiences.',
+        heroSub:'Creative AI Specialist, Art Director & Graphic Designer. AI-powered campaigns, motion design, and branded visual stories — from the first concept and storyboard to the final frame.',
+        ctaWork:'View Selected Work', ctaCreate:"Let's Create Together", scroll:'Scroll',
+        s1label:'01 — Selected Work', s1title:'Recent projects', allWorks:'All works →', clientLabel:'Client', roleLabel:'Role',
+        s2label:'02 — Services', s2title:'Concept to final frame, under one direction.', fullServices:'Full service list →',
+        s3label:'03 — About', aboutLead:'I am a multidisciplinary creative based in Baku, working across advertising, art direction, design, motion, and generative AI.',
+        aboutBody:'I build visual ideas from the first concept to the final frame, combining traditional creative thinking with emerging production technologies — treating AI as a creative production medium, never a shortcut.',
+        readProfile:'Read full profile', portraitStudio:'Portrait / Studio', brandLabel:'Selected brand experience',
+        s4label:'04 — Journal', s4title:'Latest articles', allArticles:'All articles →',
+        archive:'Archive —', projectsWord:'projects', worksTitle:'Works',
+        agencyLabel:'Agency', yearLabel:'Year', categoryLabel:'Category',
+        challengeLabel:'The Challenge', challengeTail:'The brief called for a distinctive visual world that could stand out in a crowded feed while staying unmistakably on-brand.',
+        conceptLabel:'Creative Concept', conceptP1:'The central idea was developed through moodboards and art direction before a single frame was generated — defining tone, palette, motion language and the emotional arc of the piece.', conceptP2:'Every generated frame was curated against a fixed reference set to keep characters, lighting and product details consistent across the full sequence.',
+        processLabel:'Process — modular blocks', finalOutput:'FINAL OUTPUT · FULL FILM', deliverablesLabel:'Deliverables', collaboratorsLabel:'Collaborators', noteLabel:'Note', noteText:'Credits reflect collaborative roles. Editable via CMS.', nextProject:'Next project',
+        capabilities:'Capabilities', servicesTitle:'One creative direction, every stage of production.', servicesLead:'I manage visual ideas from concept to final delivery — combining advertising thinking with a full generative-AI production pipeline.', servicesCtaLead:'Not sure which service fits your project? Let\u2019s talk it through.', getInTouch:'Get in touch',
+        aboutKicker:'About — Baku, Azerbaijan', aboutHeroLead:'A Creative AI Specialist, Art Director and Graphic Designer whose work combines advertising thinking, visual storytelling, motion, and generative technology.',
+        aboutP1:'With a background in graphic and motion design, Ilkin approaches AI as a creative production medium rather than a shortcut. His process may include concept development, art direction, storyboarding, AI image and video production, editing, compositing, and final campaign adaptation.',
+        aboutP2:'He works with agencies, brands, creative teams, and independent clients to turn early-stage ideas into memorable visual worlds — managing the visual idea from the first concept and storyboard to the final frame.',
+        aboutQuote:'\u201CI treat AI as a creative production medium — the taste, direction and edit are still the work.\u201D', downloadCV:'Download CV — placeholder', workWithMe:'Work with me', availBadge:'● Available for projects', selectedPortrait:'Selected portrait',
+        academyKicker:'Solo AI Academy — Coming soon', academyTitle:'Learn creative AI, in Azerbaijani.', academyLead:'An educational branch teaching AI image and video generation, creative workflows and commercial AI content production — from your first project to a professional pipeline.', joinWaitlist:'Join the waiting list', registerInterest:'Register interest', faqLabel:'Frequently asked',
+        journalLabel:'Journal', articlesTitle:'Articles', coverLabel:'Cover image / video', relatedLabel:'Related articles',
+        artP1:'This is editable sample content, ready to be replaced through the CMS. The article system supports headings, paragraphs, images, video embeds, pull quotes, lists and prompt blocks.',
+        artH2:'The idea comes before the tool', artP2:'Generative tools remove the barrier to producing an image — they do not remove the need for taste, direction and structure. The strongest results come from treating the process like a film set, with clear roles and coverage.',
+        artQuote:'Restraint is the new spectacle. When anyone can generate anything, the edit is the craft.', artP3:'Below the fold, a prompt or code block can be embedded for technical readers:', artP4:'The result is a workflow where AI accelerates production without flattening the creative signature of the work.',
+        collabKicker:'Collaboration', collabTitle:'Ways we can build something together.', collabLead:'Each collaboration adapts to the scope of the project — from a single AI film to a full campaign concept and production.', howItWorks:'How it works', startCollab:'Start a Collaboration →', collabNav:'Collab',
+        contactKicker:'Contact — Baku, Azerbaijan', contactTitle:'Have an idea worth creating?', contactLead:'For creative collaborations, advertising projects, AI production and freelance opportunities, contact me directly.',
+        footerKicker:"Let's create together", startProject:'Start a project →', footerDesc:'Creative AI Specialist, Art Director & Graphic Designer. Baku, Azerbaijan.', connectLabel:'Connect', exploreLabel:'Explore', baku:'Baku 40.4°N',
+      },
+      servicesPreview:[
+        {num:'S1', title:'Creative AI Production', desc:'End-to-end AI image and video generation, directed with an advertising eye.'},
+        {num:'S2', title:'AI Video Advertising', desc:'Cinematic branded films built frame-by-frame from concept to final cut.'},
+        {num:'S3', title:'Art Direction', desc:'A single visual vision holding a campaign together across every format.'},
+        {num:'S4', title:'Concept & Storyboarding', desc:'Ideas developed into clear storyboards and shot plans before production.'},
+        {num:'S5', title:'Motion Design', desc:'Kinetic type, transitions and brand motion systems with premium finish.'},
+        {num:'S6', title:'Graphic Design', desc:'Key visuals, social campaigns and editorial layouts with strong hierarchy.'},
+        {num:'S7', title:'AI Characters & Influencers', desc:'Consistent generated characters that stay on-model across scenes.'},
+        {num:'S8', title:'Post-production', desc:'Editing, compositing, color treatment and social-format adaptation.'},
+      ],
+      servicesData:[
+        {group:'Creative Direction', items:['Creative concept development','Campaign ideation','Visual direction','Art direction','Story development','Moodboard development']},
+        {group:'Creative AI Production', items:['AI image generation','AI video generation','Image-to-video production','Text-to-video production','AI character development','AI influencer creation','Visual consistency development','AI product & location visualization']},
+        {group:'Design & Motion', items:['Graphic design','Key visual design','Social media campaign design','Motion design','Editing & compositing','Title design','Presentation visuals']},
+        {group:'Pre-production', items:['Storyboarding','Shot planning','Visual references','Scene development','Character & environment exploration','AI production planning']},
+        {group:'Post-production', items:['Video editing','Motion graphics','Sound-design direction','Color treatment','Upscaling & enhancement','Social format adaptation']},
+      ],
+      articles:[
+        {cat:'Creative AI', read:'6 min read', date:'Jun 2026', title:'Directing AI Like a Film Set, Not a Prompt Box', summary:'Why treating generative tools as a production crew — with roles, references and coverage — changes the output entirely.'},
+        {cat:'AI Video', read:'8 min read', date:'May 2026', title:'Holding a Character On-Model Across 40 Shots', summary:'A practical workflow for visual consistency: reference stacks, seed discipline and the edit-first mindset.'},
+        {cat:'Workflow', read:'5 min read', date:'Apr 2026', title:'From Storyboard to Final Frame: My Production Pipeline', summary:'The stages every AI film runs through in my studio, and where human art direction still decides everything.'},
+        {cat:'Art Direction', read:'7 min read', date:'Mar 2026', title:'Restraint Is the New Spectacle in Generative Advertising', summary:'When everyone can generate anything, taste and editing become the real differentiators.'},
+      ],
+      collabSteps:[
+        {n:'01', t:'Brief & goals', d:'We align on the idea, audience, deliverables and creative ambition.'},
+        {n:'02', t:'Concept & visual direction', d:'Moodboards and art direction set the tone before any production.'},
+        {n:'03', t:'Storyboard / key-frames', d:'The story is mapped shot-by-shot so nothing is left to chance.'},
+        {n:'04', t:'AI production', d:'Frames and sequences are generated, curated and refined for consistency.'},
+        {n:'05', t:'Editing & post', d:'Edit, motion, color and sound direction bring the piece to life.'},
+        {n:'06', t:'Feedback & refine', d:'Structured rounds of review keep the work sharp and on-brief.'},
+        {n:'07', t:'Final delivery', d:'Master files and every social / outdoor format, ready to run.'},
+      ],
+      processBlocks:['Moodboard','Storyboard','AI frames','Prompt notes','Character refs','Motion tests'],
+      collabTypes:['Direct brand collaborations','Advertising-agency projects','AI production support','Freelance creative direction','Campaign concept development','AI video production','Storyboard development','Motion & post-production'],
+      academyPaths:[
+        {tag:'PATH 01', title:'Zero to AI', desc:'For beginners who want to understand creative AI tools and build their first visual projects with confidence.', items:['Foundations of AI image generation','Prompt development basics','Your first AI video']},
+        {tag:'PATH 02', title:'AI for Experienced Creatives', desc:'For designers, motion designers, art directors and content creators integrating AI into an existing professional workflow.', items:['Visual consistency at scale','Commercial AI production','Integrating AI into client work']},
+      ],
+      academyFaq:[
+        {q:'Is the academy in Azerbaijani?', a:'Yes — Solo AI Academy is built to teach creative AI in Azerbaijani, for the local creative community.'},
+        {q:'Do I need design experience?', a:'No. The Zero to AI path starts from the fundamentals, while the second path is built for working creatives.'},
+        {q:'When does it launch?', a:'Course dates are being finalised. Join the waiting list to be notified first.'},
+        {q:'Will it cover commercial work?', a:'Yes — the focus is production-ready, commercial AI content, not just experiments.'},
+      ],
+      aboutCols:[
+        {label:'Experience', items:['Years across graphic & motion design','Professional advertising background','AI integrated into commercial production','Campaign & branded-content visuals']},
+        {label:'Core skills', items:['Art direction & concept','AI image & video generation','Motion design & editing','Graphic & key-visual design','Storyboarding & pre-production']},
+        {label:'Tools & workflow', items:['Generative AI image / video tools','Editing & compositing suites','Motion & design software','Reference-driven consistency pipeline']},
+      ],
+      contacts:[
+        {label:'Instagram', value:'@ilkintellekt', href:'#'},
+        {label:'LinkedIn', value:'Ilkin Ibrahimov', href:'#'},
+        {label:'Phone', value:'+994 — editable', href:'#'},
+        {label:'Email', value:'add via CMS', href:'#'},
+        {label:'Location', value:'Baku, Azerbaijan', href:'#'},
+      ],
+    },
+    az: {
+      navLabels:{home:'Ana səhifə',works:'İşlər',services:'Xidmətlər',academy:'Akademiya',articles:'Məqalələr',collab:'Əməkdaşlıq',about:'Haqqında',contact:'Əlaqə'},
+      catL:{'All':'Hamısı','AI Video':'AI Video','Storyboard':'Storibord','Motion':'Motion','Design':'Dizayn','Campaign':'Kampaniya','Experiment':'Eksperiment'},
+      t:{
+        tagline:'Kreativ AI Mütəxəssisi', menu:'Menyu', close:'Bağla',
+        heroKicker:'ILKINTELLEKT — Bakı, Azərbaycan', heroA:'Mən ideyaları', heroEm:'kinematik', heroB:'vizual təcrübələrə çevirirəm.',
+        heroSub:'Kreativ AI Mütəxəssisi, Art Direktor və Qrafik Dizayner. AI əsaslı kampaniyalar, motion dizayn və brend vizual hekayələri — ilk konsepsiya və storiborddan son kadra qədər.',
+        ctaWork:'Seçilmiş İşlərə Bax', ctaCreate:'Gəlin Birlikdə Yaradaq', scroll:'Aşağı',
+        s1label:'01 — Seçilmiş İşlər', s1title:'Son layihələr', allWorks:'Bütün işlər →', clientLabel:'Müştəri', roleLabel:'Rol',
+        s2label:'02 — Xidmətlər', s2title:'Konsepsiyadan son kadra qədər, vahid istiqamətdə.', fullServices:'Tam xidmət siyahısı →',
+        s3label:'03 — Haqqında', aboutLead:'Mən Bakıda yaşayan, reklam, art direksiya, dizayn, motion və generativ AI sahələrində çalışan çoxşaxəli kreativəm.',
+        aboutBody:'Vizual ideyaları ilk konsepsiyadan son kadra qədər qururam — ənənəvi kreativ düşüncəni yeni istehsal texnologiyaları ilə birləşdirir, AI-yə qısayol kimi deyil, kreativ istehsal vasitəsi kimi yanaşıram.',
+        readProfile:'Tam profili oxu', portraitStudio:'Portret / Studiya', brandLabel:'Seçilmiş brend təcrübəsi',
+        s4label:'04 — Jurnal', s4title:'Son məqalələr', allArticles:'Bütün məqalələr →',
+        archive:'Arxiv —', projectsWord:'layihə', worksTitle:'İşlər',
+        agencyLabel:'Agentlik', yearLabel:'İl', categoryLabel:'Kateqoriya',
+        challengeLabel:'Çağırış', challengeTail:'Brif fərqli bir vizual dünya tələb edirdi — sıx axında seçilən, eyni zamanda brendə tam uyğun.',
+        conceptLabel:'Kreativ Konsepsiya', conceptP1:'Əsas ideya, bir kadr belə yaradılmadan öncə muudbordlar və art direksiya vasitəsilə işlənib — tonu, palitranı, motion dilini və əsərin emosional qövsünü müəyyən edərək.', conceptP2:'Yaradılan hər kadr sabit referans dəstinə görə seçildi ki, personajlar, işıqlandırma və məhsul detalları bütün ardıcıllıq boyu tutarlı qalsın.',
+        processLabel:'Proses — modul bloklar', finalOutput:'SON NƏTİCƏ · TAM FİLM', deliverablesLabel:'Təhvil verilənlər', collaboratorsLabel:'Əməkdaşlar', noteLabel:'Qeyd', noteText:'Kreditlər əməkdaşlıq rollarını əks etdirir. CMS vasitəsilə redaktə edilə bilər.', nextProject:'Növbəti layihə',
+        capabilities:'İmkanlar', servicesTitle:'Vahid kreativ istiqamət, istehsalın hər mərhələsində.', servicesLead:'Vizual ideyaları konsepsiyadan son təhvilə qədər idarə edirəm — reklam düşüncəsini tam generativ-AI istehsal boru kəməri ilə birləşdirərək.', servicesCtaLead:'Layihənizə hansı xidmətin uyğun olduğuna əmin deyilsiniz? Gəlin müzakirə edək.', getInTouch:'Əlaqə saxla',
+        aboutKicker:'Haqqında — Bakı, Azərbaycan', aboutHeroLead:'Kreativ AI Mütəxəssisi, Art Direktor və Qrafik Dizayner — işi reklam düşüncəsini, vizual hekayəçiliyi, motion və generativ texnologiyanı birləşdirir.',
+        aboutP1:'Qrafik və motion dizayn təcrübəsi olan İlkin AI-yə qısayol kimi deyil, kreativ istehsal vasitəsi kimi yanaşır. Prosesi konsepsiya inkişafı, art direksiya, storibord, AI şəkil və video istehsalı, montaj, kompozitinq və son kampaniya adaptasiyasını əhatə edə bilər.',
+        aboutP2:'O, erkən mərhələ ideyalarını yaddaqalan vizual dünyalara çevirmək üçün agentliklər, brendlər, kreativ komandalar və müstəqil müştərilərlə işləyir — vizual ideyanı ilk konsepsiya və storiborddan son kadra qədər idarə edərək.',
+        aboutQuote:'\u201CAI-yə kreativ istehsal vasitəsi kimi yanaşıram — zövq, istiqamət və montaj hələ də əsl işdir.\u201D', downloadCV:'CV yüklə — placeholder', workWithMe:'Mənimlə işlə', availBadge:'● Layihələr üçün əlçatandır', selectedPortrait:'Seçilmiş portret',
+        academyKicker:'Solo AI Akademiya — Tezliklə', academyTitle:'Kreativ AI-ni öyrən, Azərbaycan dilində.', academyLead:'AI şəkil və video yaradılışını, kreativ iş axınlarını və kommersiya AI kontent istehsalını öyrədən təhsil qolu — ilk layihənizdən peşəkar boru kəmərinə qədər.', joinWaitlist:'Gözləmə siyahısına qoşul', registerInterest:'Maraq bildir', faqLabel:'Tez-tez verilən suallar',
+        journalLabel:'Jurnal', articlesTitle:'Məqalələr', coverLabel:'Örtük şəkli / videosu', relatedLabel:'Oxşar məqalələr',
+        artP1:'Bu, CMS vasitəsilə əvəz edilməyə hazır redaktə edilə bilən nümunə kontentdir. Məqalə sistemi başlıqları, abzasları, şəkilləri, video yerləşdirmələri, sitatları, siyahıları və prompt bloklarını dəstəkləyir.',
+        artH2:'İdeya alətdən öncə gəlir', artP2:'Generativ alətlər şəkil yaratmaq maneəsini aradan qaldırır — lakin zövq, istiqamət və struktur ehtiyacını aradan qaldırmır. Ən güclü nəticələr prosesə aydın rollar və əhatə ilə film çəkiliş meydançası kimi yanaşmaqdan gəlir.',
+        artQuote:'Təmkin yeni tamaşadır. Hər kəs hər şeyi yarada biləndə, montaj əsl sənətdir.', artP3:'Aşağıda texniki oxucular üçün bir prompt və ya kod bloku yerləşdirilə bilər:', artP4:'Nəticə AI-nin işin kreativ imzasını itirmədən istehsalı sürətləndirdiyi bir iş axınıdır.',
+        collabKicker:'Əməkdaşlıq', collabTitle:'Birlikdə nələrsə yarada biləcəyimiz yollar.', collabLead:'Hər əməkdaşlıq layihənin həcminə uyğunlaşır — tək bir AI filmindən tam kampaniya konsepsiyası və istehsalına qədər.', howItWorks:'Necə işləyir', startCollab:'Əməkdaşlığa Başla →', collabNav:'Əməkdaşlıq',
+        contactKicker:'Əlaqə — Bakı, Azərbaycan', contactTitle:'Yaradılmağa dəyər bir ideyanız var?', contactLead:'Kreativ əməkdaşlıqlar, reklam layihələri, AI istehsalı və frilans imkanları üçün mənimlə birbaşa əlaqə saxlayın.',
+        footerKicker:'Gəlin birlikdə yaradaq', startProject:'Layihəyə başla →', footerDesc:'Kreativ AI Mütəxəssisi, Art Direktor və Qrafik Dizayner. Bakı, Azərbaycan.', connectLabel:'Əlaqə', exploreLabel:'Kəşf et', baku:'Bakı 40.4°Ş',
+      },
+      servicesPreview:[
+        {num:'S1', title:'Kreativ AI İstehsalı', desc:'Baştan-başa AI şəkil və video yaradılışı, reklam baxışı ilə idarə olunur.'},
+        {num:'S2', title:'AI Video Reklam', desc:'Konsepsiyadan son montaja qədər kadr-kadr qurulmuş kinematik brend filmləri.'},
+        {num:'S3', title:'Art Direksiya', desc:'Kampaniyanı hər formatda bir arada saxlayan vahid vizual baxış.'},
+        {num:'S4', title:'Konsepsiya və Storibord', desc:'İstehsaldan öncə aydın storibord və kadr planlarına çevrilən ideyalar.'},
+        {num:'S5', title:'Motion Dizayn', desc:'Kinetik tipoqrafiya, keçidlər və premium bitişli brend motion sistemləri.'},
+        {num:'S6', title:'Qrafik Dizayn', desc:'Güclü ierarxiyaya malik key visuallar, sosial kampaniyalar və redaksiya tərtibatları.'},
+        {num:'S7', title:'AI Personajlar və İnfluenserlər', desc:'Səhnələr boyu modelə uyğun qalan tutarlı yaradılmış personajlar.'},
+        {num:'S8', title:'Post-istehsal', desc:'Montaj, kompozitinq, rəng işləməsi və sosial format adaptasiyası.'},
+      ],
+      servicesData:[
+        {group:'Kreativ Direksiya', items:['Kreativ konsepsiya inkişafı','Kampaniya ideyası','Vizual istiqamət','Art direksiya','Hekayə inkişafı','Muudbord inkişafı']},
+        {group:'Kreativ AI İstehsalı', items:['AI şəkil yaradılışı','AI video yaradılışı','Şəkildən-videoya istehsal','Mətndən-videoya istehsal','AI personaj inkişafı','AI influenser yaradılışı','Vizual tutarlılıq inkişafı','AI məhsul və məkan vizuallaşdırması']},
+        {group:'Dizayn və Motion', items:['Qrafik dizayn','Key visual dizaynı','Sosial media kampaniya dizaynı','Motion dizayn','Montaj və kompozitinq','Başlıq dizaynı','Təqdimat vizualları']},
+        {group:'Ön-istehsal', items:['Storibord','Kadr planlaması','Vizual referanslar','Səhnə inkişafı','Personaj və mühit araşdırması','AI istehsal planlaması']},
+        {group:'Post-istehsal', items:['Video montaj','Motion qrafika','Səs dizaynı istiqaməti','Rəng işləməsi','Böyütmə və yaxşılaşdırma','Sosial format adaptasiyası']},
+      ],
+      articles:[
+        {cat:'Kreativ AI', read:'6 dəq oxu', date:'İyun 2026', title:'AI-ni Prompt Qutusu Kimi Deyil, Film Meydançası Kimi İdarə Etmək', summary:'Generativ alətlərə rollar, referanslar və əhatə ilə istehsal komandası kimi yanaşmaq nəticəni nə üçün tamamilə dəyişir.'},
+        {cat:'AI Video', read:'8 dəq oxu', date:'May 2026', title:'Personajı 40 Kadr Boyu Modelə Uyğun Saxlamaq', summary:'Vizual tutarlılıq üçün praktiki iş axını: referans yığınları, seed intizamı və montaj-öncə düşüncə.'},
+        {cat:'İş axını', read:'5 dəq oxu', date:'Aprel 2026', title:'Storiborddan Son Kadra: Mənim İstehsal Boru Kəmərim', summary:'Hər AI filminin studiyamda keçdiyi mərhələlər və insan art direksiyasının hələ də hər şeyi harada həll etdiyi.'},
+        {cat:'Art Direksiya', read:'7 dəq oxu', date:'Mart 2026', title:'Təmkin Generativ Reklamda Yeni Tamaşadır', summary:'Hər kəs hər şeyi yarada biləndə, zövq və montaj əsl fərqləndirici olur.'},
+      ],
+      collabSteps:[
+        {n:'01', t:'Brif və məqsədlər', d:'İdeya, auditoriya, təhvillər və kreativ ambisiya üzərində razılaşırıq.'},
+        {n:'02', t:'Konsepsiya və vizual istiqamət', d:'Muudbordlar və art direksiya hər istehsaldan öncə tonu təyin edir.'},
+        {n:'03', t:'Storibord / açar kadrlar', d:'Hekayə kadr-kadr xəritələnir ki, heç nə təsadüfə buraxılmasın.'},
+        {n:'04', t:'AI istehsalı', d:'Kadrlar və ardıcıllıqlar yaradılır, seçilir və tutarlılıq üçün təkmilləşdirilir.'},
+        {n:'05', t:'Montaj və post', d:'Montaj, motion, rəng və səs istiqaməti əsəri canlandırır.'},
+        {n:'06', t:'Rəy və təkmilləşdirmə', d:'Strukturlaşdırılmış baxış mərhələləri işi kəskin və brifə uyğun saxlayır.'},
+        {n:'07', t:'Son təhvil', d:'Master fayllar və hər sosial / açıq hava formatı, işə hazır.'},
+      ],
+      processBlocks:['Muudbord','Storibord','AI kadrlar','Prompt qeydləri','Personaj referansları','Motion testlər'],
+      collabTypes:['Birbaşa brend əməkdaşlıqları','Reklam agentliyi layihələri','AI istehsal dəstəyi','Frilans kreativ direksiya','Kampaniya konsepsiya inkişafı','AI video istehsalı','Storibord inkişafı','Motion və post-istehsal'],
+      academyPaths:[
+        {tag:'YOL 01', title:'Sıfırdan AI-ya', desc:'Kreativ AI alətlərini anlamaq və ilk vizual layihələrini inamla qurmaq istəyən yeni başlayanlar üçün.', items:['AI şəkil yaradılışının əsasları','Prompt inkişafının əsasları','İlk AI videon']},
+        {tag:'YOL 02', title:'Təcrübəli Kreativlər üçün AI', desc:'AI-ni mövcud peşəkar iş axınına inteqrasiya edən dizaynerlər, motion dizaynerlər, art direktorlar və kontent yaradıcıları üçün.', items:['Böyük miqyasda vizual tutarlılıq','Kommersiya AI istehsalı','AI-ni müştəri işinə inteqrasiya']},
+      ],
+      academyFaq:[
+        {q:'Akademiya Azərbaycan dilindədir?', a:'Bəli — Solo AI Akademiya yerli kreativ icma üçün kreativ AI-ni Azərbaycan dilində öyrətmək üçün qurulub.'},
+        {q:'Dizayn təcrübəsinə ehtiyacım var?', a:'Xeyr. Sıfırdan AI-ya yolu əsaslardan başlayır, ikinci yol isə çalışan kreativlər üçün qurulub.'},
+        {q:'Nə vaxt başlayır?', a:'Kurs tarixləri yekunlaşdırılır. İlk xəbərdar olmaq üçün gözləmə siyahısına qoşulun.'},
+        {q:'Kommersiya işini əhatə edəcək?', a:'Bəli — diqqət yalnız eksperimentlərə deyil, istehsala hazır kommersiya AI kontentinədir.'},
+      ],
+      aboutCols:[
+        {label:'Təcrübə', items:['Qrafik və motion dizaynda illər','Peşəkar reklam təcrübəsi','Kommersiya istehsalına inteqrasiya olunmuş AI','Kampaniya və brend kontent vizualları']},
+        {label:'Əsas bacarıqlar', items:['Art direksiya və konsepsiya','AI şəkil və video yaradılışı','Motion dizayn və montaj','Qrafik və key-visual dizaynı','Storibord və ön-istehsal']},
+        {label:'Alətlər və iş axını', items:['Generativ AI şəkil / video alətləri','Montaj və kompozitinq proqramları','Motion və dizayn proqram təminatı','Referans əsaslı tutarlılıq boru kəməri']},
+      ],
+      contacts:[
+        {label:'Instagram', value:'@ilkintellekt', href:'#'},
+        {label:'LinkedIn', value:'İlkin İbrahimov', href:'#'},
+        {label:'Telefon', value:'+994 — redaktə', href:'#'},
+        {label:'E-poçt', value:'CMS vasitəsilə əlavə et', href:'#'},
+        {label:'Yer', value:'Bakı, Azərbaycan', href:'#'},
+      ],
+    },
+  };
+
+  componentDidMount(){
+    try{ const st=localStorage.getItem('ilk_lang'); if(st==='az'||st==='en') this.setState({lang:st}); }catch(e){}
+    this.io = new IntersectionObserver((es)=>{es.forEach(e=>{if(e.isIntersecting){e.target.setAttribute('data-inview','');this.io.unobserve(e.target);}});},{threshold:.12,rootMargin:'0px 0px -8% 0px'});
+    this.observe();
+    setTimeout(()=>this.setState({loaderOpacity:0}),1050);
+    setTimeout(()=>this.setState({loading:false}),1650);
+    this.tick(); this.timer=setInterval(()=>this.tick(),30000);
+    this.setupResponsive();
+    if(!window.matchMedia('(prefers-reduced-motion:reduce)').matches) this.setupCursor();
+  }
+  componentDidUpdate(prev){
+    if(prev.page!==this.state.page || prev.project!==this.state.project || prev.article!==this.state.article){
+      window.scrollTo({top:0,behavior:'auto'});
+    }
+    this.observe();
+  }
+  componentWillUnmount(){ if(this.timer)clearInterval(this.timer); if(this.io)this.io.disconnect(); if(this.cursor)this.cursor.remove(); }
+
+  observe = () => { requestAnimationFrame(()=>{ document.querySelectorAll('[data-reveal]:not([data-inview])').forEach(el=>this.io && this.io.observe(el)); }); };
+  tick = () => { const d=new Date(); this.setState({clock:d.toLocaleTimeString('en-GB',{hour:'2-digit',minute:'2-digit',timeZone:'Asia/Baku'})}); };
+
+  setupResponsive(){
+    const apply=()=>{ const w=window.innerWidth; const m=w<=1024; document.querySelectorAll('[data-nav]').forEach(el=>{ if(el.closest('header')) el.style.display=m?'none':''; }); const t=document.querySelector('[data-menutoggle]'); if(t)t.style.display=m?'inline':'none'; const tag=document.querySelector('[data-tagline]'); if(tag)tag.style.display=w<1280?'none':''; };
+    apply(); window.addEventListener('resize',apply); this._resp=apply;
+  }
+
+  setupCursor(){
+    const dot=document.createElement('div');
+    dot.style.cssText='position:fixed;top:0;left:0;width:8px;height:8px;border-radius:50%;background:#C51F2A;pointer-events:none;z-index:9997;transform:translate(-50%,-50%);transition:width .25s,height .25s,background .25s,opacity .25s;mix-blend-mode:difference;opacity:0';
+    document.body.appendChild(dot); this.cursor=dot;
+    let raf; const move=(e)=>{ dot.style.opacity='1'; cancelAnimationFrame(raf); raf=requestAnimationFrame(()=>{ dot.style.left=e.clientX+'px'; dot.style.top=e.clientY+'px'; }); const t=e.target.closest('[data-cta],[data-nav],[data-workrow],[onclick],a,[data-idx],[data-lang]'); if(t){dot.style.width='34px';dot.style.height='34px';dot.style.background='#F4F2EE';}else{dot.style.width='8px';dot.style.height='8px';dot.style.background='#C51F2A';} };
+    window.addEventListener('mousemove',move); window.addEventListener('mouseleave',()=>dot.style.opacity='0');
+  }
+
+  nav = (e)=>{ const p=e.currentTarget.dataset.page; this.setState({page:p,project:null,article:null,menuOpen:false}); };
+  toggleMenu = ()=> this.setState(s=>({menuOpen:!s.menuOpen}));
+  openProject = (e)=> this.setState({page:'project',project:Number(e.currentTarget.dataset.idx),menuOpen:false});
+  openArticle = (e)=> this.setState({page:'article',article:Number(e.currentTarget.dataset.idx),menuOpen:false});
+  setFilter = (e)=> this.setState({filter:e.currentTarget.dataset.filter});
+  setLang = (e)=>{ const l=e.currentTarget.dataset.langCode; try{localStorage.setItem('ilk_lang',l);}catch(err){} this.setState({lang:l}); };
+
+  renderVals(){
+    const s=this.state;
+    const lang = s.lang==='az'?'az':'en';
+    const D = this.DICT[lang];
+    const catL = D.catL;
+    const section = s.page==='project'?'works' : s.page==='article'?'articles' : s.page;
+    const order=['home','works','services','academy','articles','collab','about','contact'];
+    const navItems=order.map(page=>({page,label:D.navLabels[page],active:section===page}));
+
+    const mapWork=(p,i)=>({num:p.num, year:p.year, cat:p.cat, media:p.media, catLabel:catL[p.cat], idx:i, ...p[lang]});
+    const works=this.projects.map(mapWork);
+    const filters=['All','AI Video','Storyboard','Motion','Design','Campaign','Experiment'];
+    const filteredWorks = s.filter==='All'?works:works.filter(p=>p.cat===s.filter);
+    const filterItems=filters.map(f=>({key:f,label:catL[f],active:s.filter===f}));
+    const featured=works.slice(0,6);
+
+    const articlesIdx=D.articles.map((a,i)=>({...a,idx:i}));
+    const pi = s.project==null?0:s.project;
+    const n=this.projects.length;
+    const cp=mapWork(this.projects[pi],pi);
+    const nextP=mapWork(this.projects[(pi+1)%n],(pi+1)%n);
+    const ai = s.article==null?0:s.article;
+    const ca={...D.articles[ai],idx:ai};
+    const relArticles=articlesIdx.filter(a=>a.idx!==ai).slice(0,3);
+
+    return {
+      loading:s.loading, loaderOpacity:s.loaderOpacity, menuOpen:s.menuOpen, year:new Date().getFullYear(), clock:s.clock||'—',
+      lang, isEN:lang==='en', isAZ:lang==='az', t:D.t,
+      navItems, nav:this.nav, toggleMenu:this.toggleMenu, openProject:this.openProject, openArticle:this.openArticle, setFilter:this.setFilter, setLang:this.setLang,
+      isHome:s.page==='home', isWorks:s.page==='works', isProject:s.page==='project', isServices:s.page==='services', isAbout:s.page==='about', isAcademy:s.page==='academy', isArticles:s.page==='articles', isArticle:s.page==='article', isCollab:s.page==='collab', isContact:s.page==='contact',
+      featured, works, filteredWorks, filterItems, worksCount:works.length,
+      servicesPreview:D.servicesPreview, servicesData:D.servicesData, clients:this.clients,
+      articlesPreview:articlesIdx.slice(0,3), articles:articlesIdx, collabSteps:D.collabSteps, contacts:D.contacts,
+      processBlocks:D.processBlocks, collabTypes:D.collabTypes, academyFaq:D.academyFaq, academyPaths:D.academyPaths, aboutCols:D.aboutCols,
+      currentProject:cp, nextProject:nextP, currentArticle:ca, relArticles,
+    };
+  }
+}
+</script>
+</body>
+</html>
