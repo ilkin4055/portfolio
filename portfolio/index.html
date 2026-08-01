@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<script src="./support.js"></script>
+<script src="./assets/support.js"></script>
 </head>
 <body>
 <x-dc>
@@ -764,6 +764,7 @@ class Component extends DCLogic {
     this.tick(); this.timer=setInterval(()=>this.tick(),30000);
     this.setupResponsive();
     if(!window.matchMedia('(prefers-reduced-motion:reduce)').matches) this.setupCursor();
+    this.loadSanity();
   }
   componentDidUpdate(prev){
     if(prev.page!==this.state.page || prev.project!==this.state.project || prev.article!==this.state.article){
@@ -795,12 +796,32 @@ class Component extends DCLogic {
   openArticle = (e)=> this.setState({page:'article',article:Number(e.currentTarget.dataset.idx),menuOpen:false});
   setFilter = (e)=> this.setState({filter:e.currentTarget.dataset.filter});
   setLang = (e)=>{ const l=e.currentTarget.dataset.langCode; try{localStorage.setItem('ilk_lang',l);}catch(err){} this.setState({lang:l}); };
-
+loadSanity = async () => {          // ← YENİ METOD
+  try{
+    const { createClient } = await import('https://esm.sh/@sanity/client');
+    const client = createClient({
+      projectId: 'cbi0d0kx',
+      dataset: 'production',
+      apiVersion: '2025-01-01',
+      useCdn: true
+    });
+    const data = await client.fetch(`*[_type=="home"][0]`);
+    console.log('SANITY DATA:', data);
+    this.setState({ sanityHome: data });
+  }catch(e){
+    console.error('Sanity fetch failed', e);
+  }
+};
   renderVals(){
     const s=this.state;
     const lang = s.lang==='az'?'az':'en';
     const D = this.DICT[lang];
     const catL = D.catL;
+    const sh = s.sanityHome;
+  if (sh) {
+    if (sh.title)    { D.t.heroA = sh.title; D.t.heroEm=''; D.t.heroB=''; }
+    if (sh.subtitle) D.t.heroSub = sh.subtitle;
+  }
     const section = s.page==='project'?'works' : s.page==='article'?'articles' : s.page;
     const order=['home','works','services','academy','articles','collab','about','contact'];
     const navItems=order.map(page=>({page,label:D.navLabels[page],active:section===page}));
