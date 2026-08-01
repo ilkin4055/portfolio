@@ -796,7 +796,7 @@ class Component extends DCLogic {
   openArticle = (e)=> this.setState({page:'article',article:Number(e.currentTarget.dataset.idx),menuOpen:false});
   setFilter = (e)=> this.setState({filter:e.currentTarget.dataset.filter});
   setLang = (e)=>{ const l=e.currentTarget.dataset.langCode; try{localStorage.setItem('ilk_lang',l);}catch(err){} this.setState({lang:l}); };
-loadSanity = async () => {          // ← YENİ METOD
+  loadSanity = async () => {
   try{
     const { createClient } = await import('https://esm.sh/@sanity/client');
     const client = createClient({
@@ -805,9 +805,48 @@ loadSanity = async () => {          // ← YENİ METOD
       apiVersion: '2025-01-01',
       useCdn: true
     });
-    const data = await client.fetch(`*[_type=="home"][0]`);
-    console.log('SANITY DATA:', data);
-    this.setState({ sanityHome: data });
+    const homeDoc = await client.fetch(`*[_type == "home"][0]{_id, title, subtitle, content}`);
+    const projectDocs = await client.fetch(`*[_type == "project"] | order(_createdAt asc){_id, num, year, category, media, translations}`);
+
+    const mappedProjects = projectDocs.map((p, i) => ({
+      num: p.num || String(i + 1).padStart(2, '0'),
+      year: p.year || '2025',
+      cat: p.category || 'Experiment',
+      media: p.media || 'AI FILM',
+      en: p.translations?.en ? {
+        title: p.translations.en.title || 'Untitled Project',
+        client: p.translations.en.client || '—',
+        agency: p.translations.en.agency || '—',
+        role: p.translations.en.role || 'Creative Direction',
+        desc: p.translations.en.description || 'Sanity-driven project copy.',
+        deliverables: p.translations.en.deliverables || '—',
+        collaborators: p.translations.en.collaborators || '—',
+      } : null,
+      az: p.translations?.az ? {
+        title: p.translations.az.title || 'Adsız Layihə',
+        client: p.translations.az.client || '—',
+        agency: p.translations.az.agency || '—',
+        role: p.translations.az.role || 'Kreativ Direksiya',
+        desc: p.translations.az.description || 'Sanity-dən gələn layihə mətni.',
+        deliverables: p.translations.az.deliverables || '—',
+        collaborators: p.translations.az.collaborators || '—',
+      } : null,
+    }));
+
+    const content = homeDoc?.content || {};
+    const merged = {
+      ...content,
+      servicesPreview: content.servicesPreview || [],
+      servicesData: content.servicesData || [],
+      articles: content.articles || [],
+      aboutCols: content.aboutCols || [],
+      academyPaths: content.academyPaths || [],
+      academyFaq: content.academyFaq || [],
+      contacts: content.contacts || [],
+    };
+
+    this.projects = mappedProjects.length ? mappedProjects : this.projects;
+    this.setState({ sanityHome: homeDoc, sanityContent: merged, sanityProjects: mappedProjects });
   }catch(e){
     console.error('Sanity fetch failed', e);
   }
@@ -818,28 +857,76 @@ loadSanity = async () => {          // ← YENİ METOD
     const D = this.DICT[lang];
     const catL = D.catL;
     const sh = s.sanityHome;
-  if (sh) {
-    if (sh.title)    { D.t.heroA = sh.title; D.t.heroEm=''; D.t.heroB=''; }
-    if (sh.subtitle) D.t.heroSub = sh.subtitle;
-  }
+    const sc = s.sanityContent || {};
+
+    if (sh) {
+      if (sh.title) { D.t.heroA = sh.title; D.t.heroEm = ''; D.t.heroB = ''; }
+      if (sh.subtitle) D.t.heroSub = sh.subtitle;
+    }
+
+    if (sc.tagline) D.t.tagline = sc.tagline;
+    if (sc.heroKicker) D.t.heroKicker = sc.heroKicker;
+    if (sc.heroA) D.t.heroA = sc.heroA;
+    if (sc.heroEm) D.t.heroEm = sc.heroEm;
+    if (sc.heroB) D.t.heroB = sc.heroB;
+    if (sc.heroSub) D.t.heroSub = sc.heroSub;
+    if (sc.ctaWork) D.t.ctaWork = sc.ctaWork;
+    if (sc.ctaCreate) D.t.ctaCreate = sc.ctaCreate;
+    if (sc.scroll) D.t.scroll = sc.scroll;
+    if (sc.s1label) D.t.s1label = sc.s1label;
+    if (sc.s1title) D.t.s1title = sc.s1title;
+    if (sc.allWorks) D.t.allWorks = sc.allWorks;
+    if (sc.s2label) D.t.s2label = sc.s2label;
+    if (sc.s2title) D.t.s2title = sc.s2title;
+    if (sc.fullServices) D.t.fullServices = sc.fullServices;
+    if (sc.s3label) D.t.s3label = sc.s3label;
+    if (sc.aboutLead) D.t.aboutLead = sc.aboutLead;
+    if (sc.aboutBody) D.t.aboutBody = sc.aboutBody;
+    if (sc.readProfile) D.t.readProfile = sc.readProfile;
+    if (sc.portraitStudio) D.t.portraitStudio = sc.portraitStudio;
+    if (sc.brandLabel) D.t.brandLabel = sc.brandLabel;
+    if (sc.s4label) D.t.s4label = sc.s4label;
+    if (sc.s4title) D.t.s4title = sc.s4title;
+    if (sc.allArticles) D.t.allArticles = sc.allArticles;
+    if (sc.aboutKicker) D.t.aboutKicker = sc.aboutKicker;
+    if (sc.aboutHeroLead) D.t.aboutHeroLead = sc.aboutHeroLead;
+    if (sc.aboutP1) D.t.aboutP1 = sc.aboutP1;
+    if (sc.aboutP2) D.t.aboutP2 = sc.aboutP2;
+    if (sc.aboutQuote) D.t.aboutQuote = sc.aboutQuote;
+    if (sc.downloadCV) D.t.downloadCV = sc.downloadCV;
+    if (sc.workWithMe) D.t.workWithMe = sc.workWithMe;
+    if (sc.academyKicker) D.t.academyKicker = sc.academyKicker;
+    if (sc.academyTitle) D.t.academyTitle = sc.academyTitle;
+    if (sc.academyLead) D.t.academyLead = sc.academyLead;
+    if (sc.joinWaitlist) D.t.joinWaitlist = sc.joinWaitlist;
+    if (sc.registerInterest) D.t.registerInterest = sc.registerInterest;
+    if (sc.faqLabel) D.t.faqLabel = sc.faqLabel;
+    if (sc.journalLabel) D.t.journalLabel = sc.journalLabel;
+    if (sc.articlesTitle) D.t.articlesTitle = sc.articlesTitle;
+    if (sc.contactKicker) D.t.contactKicker = sc.contactKicker;
+    if (sc.contactTitle) D.t.contactTitle = sc.contactTitle;
+    if (sc.contactLead) D.t.contactLead = sc.contactLead;
+    if (sc.startProject) D.t.startProject = sc.startProject;
+
     const section = s.page==='project'?'works' : s.page==='article'?'articles' : s.page;
     const order=['home','works','services','academy','articles','collab','about','contact'];
     const navItems=order.map(page=>({page,label:D.navLabels[page],active:section===page}));
 
-    const mapWork=(p,i)=>({num:p.num, year:p.year, cat:p.cat, media:p.media, catLabel:catL[p.cat], idx:i, ...p[lang]});
-    const works=this.projects.map(mapWork);
+    const projectsSource = (s.sanityProjects && s.sanityProjects.length ? s.sanityProjects : this.projects) || [];
+    const mapWork=(p,i)=>({num:p.num, year:p.year, cat:p.cat, media:p.media, catLabel:catL[p.cat], idx:i, ...(p[lang] || p.en || p.az || {})});
+    const works=projectsSource.map(mapWork);
     const filters=['All','AI Video','Storyboard','Motion','Design','Campaign','Experiment'];
     const filteredWorks = s.filter==='All'?works:works.filter(p=>p.cat===s.filter);
     const filterItems=filters.map(f=>({key:f,label:catL[f],active:s.filter===f}));
     const featured=works.slice(0,6);
 
-    const articlesIdx=D.articles.map((a,i)=>({...a,idx:i}));
+    const articlesIdx=(sc.articles && sc.articles.length ? sc.articles : D.articles).map((a,i)=>({...a,idx:i}));
     const pi = s.project==null?0:s.project;
-    const n=this.projects.length;
-    const cp=mapWork(this.projects[pi],pi);
-    const nextP=mapWork(this.projects[(pi+1)%n],(pi+1)%n);
+    const n=projectsSource.length || this.projects.length;
+    const cp=mapWork(projectsSource[pi] || this.projects[pi],pi);
+    const nextP=mapWork(projectsSource[(pi+1)%n] || this.projects[(pi+1)%n],(pi+1)%n);
     const ai = s.article==null?0:s.article;
-    const ca={...D.articles[ai],idx:ai};
+    const ca={...(sc.articles && sc.articles.length ? sc.articles[ai] : D.articles[ai]),idx:ai};
     const relArticles=articlesIdx.filter(a=>a.idx!==ai).slice(0,3);
 
     return {
@@ -848,9 +935,9 @@ loadSanity = async () => {          // ← YENİ METOD
       navItems, nav:this.nav, toggleMenu:this.toggleMenu, openProject:this.openProject, openArticle:this.openArticle, setFilter:this.setFilter, setLang:this.setLang,
       isHome:s.page==='home', isWorks:s.page==='works', isProject:s.page==='project', isServices:s.page==='services', isAbout:s.page==='about', isAcademy:s.page==='academy', isArticles:s.page==='articles', isArticle:s.page==='article', isCollab:s.page==='collab', isContact:s.page==='contact',
       featured, works, filteredWorks, filterItems, worksCount:works.length,
-      servicesPreview:D.servicesPreview, servicesData:D.servicesData, clients:this.clients,
-      articlesPreview:articlesIdx.slice(0,3), articles:articlesIdx, collabSteps:D.collabSteps, contacts:D.contacts,
-      processBlocks:D.processBlocks, collabTypes:D.collabTypes, academyFaq:D.academyFaq, academyPaths:D.academyPaths, aboutCols:D.aboutCols,
+      servicesPreview:(sc.servicesPreview && sc.servicesPreview.length ? sc.servicesPreview : D.servicesPreview), servicesData:(sc.servicesData && sc.servicesData.length ? sc.servicesData : D.servicesData), clients:this.clients,
+      articlesPreview:articlesIdx.slice(0,3), articles:articlesIdx, collabSteps:D.collabSteps, contacts:(sc.contacts && sc.contacts.length ? sc.contacts : D.contacts),
+      processBlocks:D.processBlocks, collabTypes:D.collabTypes, academyFaq:(sc.academyFaq && sc.academyFaq.length ? sc.academyFaq : D.academyFaq), academyPaths:(sc.academyPaths && sc.academyPaths.length ? sc.academyPaths : D.academyPaths), aboutCols:(sc.aboutCols && sc.aboutCols.length ? sc.aboutCols : D.aboutCols),
       currentProject:cp, nextProject:nextP, currentArticle:ca, relArticles,
     };
   }
